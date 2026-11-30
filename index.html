@@ -41,6 +41,13 @@ h2{font-size:clamp(28px,8vw,36px)}
 .lik{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;position:relative;margin-bottom:6px}
 .lik .opt{border-radius:10px;padding:6px 2px;min-height:50px;font:700 11px/1.15 Archivo,sans-serif;text-align:center}
 .stmt{font:600 15px/1.35 Inter,sans-serif;margin:16px 0 7px}
+.card.light{--ink:#002169;--paper:#fff}
+.card.light textarea,.card.light input{background:#fff;color:#002169}
+.card.light .summary{border:2.5px solid #002169;box-shadow:8px 8px 0 #002169}
+.nav{display:flex;gap:10px;margin-top:18px;position:relative;flex:none}
+.nav .next{margin-top:0;flex:1}
+.back{min-height:56px;padding:0 22px;border-radius:999px;border:2.5px solid currentColor;background:transparent;color:inherit;font:900 18px Archivo,sans-serif;cursor:pointer}
+.back:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .unit{font:700 22px Archivo,sans-serif;position:relative}
 p{margin:0 0 12px;font-size:17px;position:relative;max-width:34ch}
 .sub{opacity:.8}
@@ -96,12 +103,12 @@ pre{position:relative;background:#fff2;padding:12px;border-radius:12px;font-size
    except the last one in a list. See the guide for step-by-step help.
    ===================================================================== */
 const CONFIG = {
-  org: "trilight community services",
+  org: "Harbourside Food Bank",
   year: 2026,
   // Paste your Power Automate "When an HTTP request is received" URL between the quotes.
   // Leave it empty ("") for preview mode: answers are shown on screen, not sent.
   flowUrl: "https://default32e8211ec3cd47439ffabeabd9b7c9.94.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/46e0bb0ed12f4b79a2a93c31a8191b0f/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=dRiHqW0SuD6wv-rBmy0RJz4cA9AUTwzv_MmWx61Q1Ts",
-  privacy: "We'll use your details only for volunteer management purposes.",
+  privacy: "We'll use your details only to coordinate volunteering with us. Ask us any time to update or remove them.",
 
   /* ---------- PART 1: THE WRAPPED RECAP (plays automatically) ----------
      Card types:
@@ -138,8 +145,7 @@ const CONFIG = {
       { id:"employment", kind:"choice", label:"Employment Status", required:true, options:["Employed full time","Employed part time","Self employed","Full time student","Retired","Others"] }
     ]},
     { title:"Your volunteering", fields:[
-      { id:"programme", kind:"choice", label:"Programme", required:true, options:["CareKids","CareElderly@Golden Ginger","CareElderly@Circuit","CareLibrary","d'Klub@Nee Soon","d'Klub@Cheng San","d'Klub@East Canberra","d'Klub@Stirling View","SWISH","Ad-hoc/Others"] },
-      { id:"volunteerType", kind:"choice", label:"Volunteer type", required:true, options:["Skill-based | Use specific skills to help with projects","Service-based | Plan and/or execute programmes and activities","Event-based | Support during events (pre, during and/or post)"] },
+      { id:"programme", kind:"multi", label:"Programme (pick all that apply)", required:true, options:["Ad-hoc","CareKids","CareElderly@Golden Ginger","CareElderly@Circuit","d'Klub@Nee Soon","d'Klub@Cheng San","d'Klub@East Canberra","d'Klub@Stirling View","SWISH","Youth Space"] },
       { id:"frequency", kind:"choice", label:"How often do you volunteer?", required:true, options:["Several times a week","Once a week","A few times a month","Once a month","Every few months","Once a year"] },
       { id:"travelTime", kind:"choice", label:"Travel time to programme", required:true, options:["<10 minutes","10 - <20 minutes","20 - <30 minutes","30 - 60 minutes",">60 minutes"] }
     ]},
@@ -147,18 +153,18 @@ const CONFIG = {
       { id:"whyVolunteer", kind:"multi", label:"", required:true, options:["I want to give back to the community","I believe in the work of the organisation","The volunteer opportunity fits my schedule","I like being part of the team here","It is near to my home","My friends/family encouraged me","Others"] },
       { id:"whyOther", kind:"short", label:"Others (please share)" }
     ]},
-    { title:"How did you know about CCSS / SG Cares Volunteer Centre @ Geylang and Serangoon?", text:"Pick as many as you like.", fields:[
-      { id:"heardFrom", kind:"multi", label:"", required:true, options:["Word of mouth","Volunteering with company/school/organisation","Social media","Google","Website","Giving.sg","TV/Newspaper/Radio/Roadshows","Others"] },
+    { title:"How did you know about us?", text:"Pick as many as you like.", fields:[
+      { id:"heardFrom", kind:"multi", label:"", required:true, options:["Word of mouth","Volunteering with company/school/organisation","Social media","Google","Website","Giving.sg","TV/Newspaper/Radio/Roadshows","Trinity","Others"] },
       { id:"heardOther", kind:"short", label:"Others (please share)" }
     ]},
-    { title:"How much do you agree?", fields:[
+    { title:"To what extent do you agree with the following statements:", fields:[
       { id:"orgAppreciates", kind:"likert", scale:"agree", required:true, label:"The organisation appreciates their volunteers" },
       { id:"orgCommsFrequent", kind:"likert", scale:"agree", required:true, label:"The organisation communicates frequently with their volunteers" },
       { id:"orgCommsQuality", kind:"likert", scale:"agree", required:true, label:"The quality of communication from the organisation is excellent" },
       { id:"orgListens", kind:"likert", scale:"agree", required:true, label:"The organisation listens to feedback from their volunteers" },
       { id:"orgGivesFeedback", kind:"likert", scale:"agree", required:true, label:"The organisation gives regular feedback to volunteers" }
     ]},
-    { title:"How satisfied are you with…", fields:[
+    { title:"Evaluation on volunteer role satisfaction:", fields:[
       { id:"satProgramme", kind:"likert", scale:"satisfied", required:true, label:"The programmes/project I volunteer(ed) with" },
       { id:"satTime", kind:"likert", scale:"satisfied", required:true, label:"The amount of time I spend volunteering with the organisation" },
       { id:"satStaffHelp", kind:"likert", scale:"satisfied", required:true, label:"The availability of help from staff when needed" },
@@ -166,7 +172,7 @@ const CONFIG = {
       { id:"satTrainingQuality", kind:"likert", scale:"satisfied", required:true, label:"The quality of volunteer training I receive" },
       { id:"satTrainingFrequency", kind:"likert", scale:"satisfied", required:true, label:"The frequency of volunteer training conducted" }
     ]},
-    { title:"And looking ahead…", fields:[
+    { title:"Looking ahead…", fields:[
       { id:"meaningful", kind:"likert", scale:"agree", required:true, label:"The work I do with the organisation is meaningful" },
       { id:"moreTime", kind:"likert", scale:"agree", required:true, label:"I would like to spend more of my time with the organisation" },
       { id:"belonging", kind:"likert", scale:"agree", required:true, label:"I feel a sense of belonging in the organisation" },
@@ -180,7 +186,7 @@ const CONFIG = {
       { id:"trainingExpectations", kind:"likert", scale:"agree", required:true, label:"The training met my expectations" }
     ]},
     { id:"trainingWishes", type:"text", title:"What are some training and development programmes that you would like to attend?", placeholder:"e.g. sign language, caregiving, engaging children" },
-    { id:"otherFeedback", type:"text", title:"Any other feedback?", text:"Anything at all. We read every response." }
+    { id:"otherFeedback", type:"text", title:"Any other feedback?", text:"We hear and value your feedback." }
   ],
 
   /* ---------- PART 3: CONTACT UPDATE (a few fields per card) ----------
@@ -197,29 +203,24 @@ const CONFIG = {
      Keep the "email" field: Excel uses it to match each volunteer.   */
   update: [
     { title:"Let's get your details up to date", fields:[
-      { id:"name",        kind:"short", label:"Full name", required:true },
-      { id:"email",       kind:"email", label:"Email", required:true },
-      { id:"mobile",      kind:"phone", label:"Mobile", required:true },
-      { id:"contactPref", kind:"choice", label:"Best way to reach you", options:["WhatsApp","SMS","Email","Phone call"] }
+      { id:"name",   kind:"short", label:"Full name", required:true },
+      { id:"email",  kind:"email", label:"Email", required:true },
+      { id:"mobile", kind:"phone", label:"Mobile", required:true }
     ]},
     { title:"Just in case", text:"Who should we call in an emergency during a shift?", fields:[
-      { id:"emergencyName",  kind:"short", label:"Emergency contact name" },
-      { id:"emergencyPhone", kind:"phone", label:"Emergency contact number" },
-      { id:"supportNotes",   kind:"long",  label:"Anything we should know to support you on shift?", placeholder:"Access needs, allergies, anything else" }
+      { id:"emergencyName",  kind:"short", label:"Emergency contact name", required:true },
+      { id:"emergencyPhone", kind:"phone", label:"Emergency contact number", required:true }
     ]},
-    { title:"Your 2027 availability", fields:[
-      { id:"availability", kind:"multi", label:"When can you usually help?", required:true,
-        options:["Weekday mornings","Weekday afternoons","Weekday evenings","Saturdays","Sundays","Ad hoc / events only"] },
-      { id:"interests",    kind:"multi", label:"What would you like to do?",
-        options:["Same as now","Team lead","Driving / delivery","Events","Admin","Training others","Fundraising"] },
-      { id:"skills",       kind:"short", label:"Skills or languages to share", placeholder:"e.g. Mandarin, first aid, design" }
+    { title:"Your plans for 2027", fields:[
+      { id:"continue2027", kind:"choice", label:"Will you be continuing as a volunteer in 2027?", required:true, options:["Yes","No"] },
+      { id:"newRole",      kind:"choice", label:"Would you like to take on a new role?", required:true, options:["Yes","No"] }
     ]}
   ],
 
   /* ---------- PART 4: LAST CARDS ---------- */
   shoutout: null,   // set to { id:"shoutout", title:"…", placeholder:"…" } to bring back the shout-out card
   // Lines on the final summary card: [label, id of a question or field]
-  summary: [ ["Programme","programme"], ["Volunteers","frequency"], ["Why I volunteer","whyVolunteer"], ["Staying on?","continueVolunteering"] ]
+  summary: [ ["Programme","programme"], ["How often","frequency"], ["Why I volunteer","whyVolunteer"], ["Continuing in 2027","continue2027"] ]
 };
 /* =====================  END OF SETTINGS  ===================== */
 </script>
@@ -277,9 +278,9 @@ CONFIG.survey.forEach(q=>{const r=q.fields?updateCard(q):surveyCard(q);C.push({h
 CONFIG.update.forEach(u=>{const r=updateCard(u);C.push({html:r.html,ids:r.ids,scrolly:true,showIf:u.showIf})});
 if(CONFIG.shoutout){const r=surveyCard({...CONFIG.shoutout,type:"text"});C.push({html:r.html,ids:r.ids})}
 reg("consent",false,"text",false); A.consent=false;
-C.push({final:true,scrolly:true,html:`<h2>Your ${esc(Number(CONFIG.year)+1)} volunteer card</h2><div class="summary" style="color:var(--ink)" id="sum"></div>
+C.push({final:true,scrolly:true,html:`<h2>Your ${esc(Number(CONFIG.year)+1)} volunteer card</h2><div class="summary" id="sum"></div>
   <label class="check"><input type="checkbox" id="consent"><span>${esc(CONFIG.privacy)}</span></label>
-  <button class="next" id="send" disabled style="background:var(--lime);color:var(--ink)">Send my update</button><div class="status" id="status" role="status"></div>`});
+  <div class="nav"><button type="button" class="back" data-back>Back</button><button class="next" id="send" disabled>Send my update</button></div><div class="status" id="status" role="status"></div>`});
 
 const ruleOf=id=>RULES.find(r=>r.id===id);
 const fieldOk=id=>{const r=ruleOf(id),v=A[id];if(!filled(id))return !r.required;const el=document.querySelector(`[data-f="${CSS.escape(id)}"]`),k=el&&el.dataset.kind;return k==="email"?emailOk(v):k==="phone"?phoneOk(v):true};
@@ -287,12 +288,12 @@ const cardOk=c=>!c.ids||c.ids.every(fieldOk);
 
 const host=document.getElementById("cards"),bars=document.getElementById("bars");
 document.getElementById("org").textContent=CONFIG.org;
-host.innerHTML=C.map((c,i)=>{const [bg,fg]=c.final?PALETTE[3]:PALETTE[i%PALETTE.length];let s1=SHAPES[i%SHAPES.length];if(s1===bg)s1=SHAPES[(i+1)%SHAPES.length];
+host.innerHTML=C.map((c,i)=>{const [bg,fg]=c.auto?PALETTE[i%PALETTE.length]:["#f4f6fc","#002169"];let s1=SHAPES[i%SHAPES.length];if(s1===bg)s1=SHAPES[(i+1)%SHAPES.length];
   const pos=[["55%","-8%",280],["62%","-10%",240],["70%","4%",170],["58%","-6%",200]][i%4];
-  return `<section class="card${c.scrolly?" scrolly":""}" style="background:${bg};color:${fg}" aria-label="Card ${i+1} of ${C.length}">
-  ${c.photo?"":`<div class="shape" style="background:${s1};width:${pos[2]}px;height:${pos[2]}px;left:${pos[0]};top:${pos[1]}"></div>`}
+  return `<section class="card${c.scrolly?" scrolly":""}${c.auto?"":" light"}" style="background:${bg};color:${fg}" aria-label="Card ${i+1} of ${C.length}">
+  ${c.photo||!c.auto?"":`<div class="shape" style="background:${s1};width:${pos[2]}px;height:${pos[2]}px;left:${pos[0]};top:${pos[1]}"></div>`}
   ${c.auto?'<div class="tapzone"></div>':""}${c.html}
-  ${!c.auto&&!c.final?`<button class="next" data-next ${cardOk(c)?"":"disabled"}>Continue</button>`:""}</section>`}).join("");
+  ${!c.auto&&!c.final?`<div class="nav"><button type="button" class="back" data-back>Back</button><button class="next" data-next ${cardOk(c)?"":"disabled"}>Continue</button></div>`:""}</section>`}).join("");
 bars.innerHTML=C.map(()=>"<i><b></b></i>").join("");
 const cards=[...host.children],segs=[...bars.children];
 let cur=-1,timer=null,paused=false;
@@ -324,6 +325,7 @@ host.addEventListener("click",e=>{
     if(multi){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");A[multi]=[...p.querySelectorAll("[aria-pressed=true]")].map(o=>o.dataset.v)}
     refresh();return}
   if(e.target.closest("[data-next]"))step(1);
+  if(e.target.closest("[data-back]"))step(-1);
 });
 host.addEventListener("input",e=>{const f=e.target.dataset.f;if(f){A[f]=e.target.value.trim();if(e.target.getAttribute("aria-invalid")==="true")showErr(e.target)}
   if(e.target.id==="consent"){A.consent=e.target.checked;document.getElementById("send").disabled=!A.consent}
