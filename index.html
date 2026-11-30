@@ -28,7 +28,9 @@ body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.5 Inter,syste
 .top button{background:none;border:0;color:inherit;font:inherit;padding:10px;cursor:pointer;min-height:44px}
 .card{position:absolute;inset:0;overflow:clip;padding:96px 28px 28px;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .35s, transform .45s cubic-bezier(.2,.8,.2,1);transform:scale(1.04)}
 .card.on{opacity:1;pointer-events:auto;transform:none}
-.card.scrolly{overflow-y:auto}
+.card.scrolly{overflow-y:auto;padding-top:0}
+.card.scrolly .shape{display:none}
+.card.scrolly::before{content:"";position:sticky;top:0;display:block;flex:none;height:92px;margin:0 -28px 4px;background:inherit;z-index:3}
 .shape{position:absolute;pointer-events:none;border-radius:50%;transition:transform 1.1s cubic-bezier(.2,.9,.2,1)}
 .card:not(.on) .shape{transform:translateY(60px) scale(.6) rotate(-20deg)}
 h1,h2{font-family:Archivo,sans-serif;font-weight:900;line-height:1.02;margin:0 0 14px;letter-spacing:-.02em;text-wrap:balance;position:relative}
@@ -36,6 +38,9 @@ h1{font-size:clamp(38px,11vw,52px)}
 h2{font-size:clamp(28px,8vw,36px)}
 .big{font:900 clamp(84px,28vw,140px)/.9 Archivo,sans-serif;letter-spacing:-.05em;position:relative;margin:0 0 8px}
 .pic{position:relative;display:block;width:100%;flex:1 1 0;min-height:140px;max-height:58%;object-fit:cover;border-radius:22px;transform:rotate(-2deg);box-shadow:10px 10px 0 #0004;margin:4px 0 22px;background:#0002}
+.lik{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;position:relative;margin-bottom:6px}
+.lik .opt{border-radius:10px;padding:6px 2px;min-height:50px;font:700 11px/1.15 Archivo,sans-serif;text-align:center}
+.stmt{font:600 15px/1.35 Inter,sans-serif;margin:16px 0 7px}
 .unit{font:700 22px Archivo,sans-serif;position:relative}
 p{margin:0 0 12px;font-size:17px;position:relative;max-width:34ch}
 .sub{opacity:.8}
@@ -91,7 +96,7 @@ pre{position:relative;background:#fff2;padding:12px;border-radius:12px;font-size
    except the last one in a list. See the guide for step-by-step help.
    ===================================================================== */
 const CONFIG = {
-  org: "care community services society",
+  org: "Harbourside Food Bank",
   year: 2026,
   // Paste your Power Automate "When an HTTP request is received" URL between the quotes.
   // Leave it empty ("") for preview mode: answers are shown on screen, not sent.
@@ -124,15 +129,58 @@ const CONFIG = {
      Every question needs a unique id: short, no spaces (it becomes the Excel column name).
      required:true means they can't skip it. Add an option's description after " | ".   */
   survey: [
-    { id:"satisfaction", type:"faces",  required:true, title:"How did volunteering with us feel this year?" },
-    { id:"persona",      type:"choice", required:true, title:"Which volunteer are you?",
-      options:["The Rock | Shows up. Every. Single. Time.","The Connector | Knows everyone's name by shift two.","The Fixer | Sees a problem, solves it before lunch.","The Spark | Brings the energy the room runs on."] },
-    { id:"nps",          type:"scale",  required:true, title:"How likely are you to tell a friend to volunteer with us?", low:"Not likely", high:"Very likely" },
-    { id:"loved",        type:"multi",  required:true, title:"What made it worth it? Pick as many as you like.",
-      options:["The people I met","Seeing the impact","Flexible shifts","Learning new skills","Good organisation","Feeling appreciated","The team leads","Giving back"] },
-    { id:"improve",      type:"text",   title:"One thing we could do better?", text:"Be honest. Only the volunteer team reads this.", placeholder:"Training, communication, scheduling, snacks…" },
-    { id:"nextYear",     type:"choice", required:true, title:"Are you with us for 2027?",
-      options:["Count me in","Probably, life permitting","Taking a break","I'm moving on"] }
+    // Form-style cards (several questions on one card) use { title:"", fields:[ ... ] } like Part 3.
+    // Extra field kind for these cards: likert -> a 5-point row. scale:"agree" or scale:"satisfied".
+    // showIf:{ id:"...", equals:"..." } shows a card only when an earlier answer matches.
+    { title:"First, a little about you", fields:[
+      { id:"gender", kind:"choice", label:"Gender", required:true, options:["Male","Female"] },
+      { id:"age", kind:"choice", label:"Age", required:true, options:["<18","18-24","25-29","30-39","40-49","50-59","60 and above"] },
+      { id:"employment", kind:"choice", label:"Employment Status", required:true, options:["Employed full time","Employed part time","Self employed","Full time student","Retired","Others"] }
+    ]},
+    { title:"Your volunteering", fields:[
+      { id:"programme", kind:"choice", label:"Programme", required:true, options:["CareKids","CareElderly@Golden Ginger","CareElderly@Circuit","CareLibrary","d'Klub@Nee Soon","d'Klub@Cheng San","d'Klub@East Canberra","d'Klub@Stirling View","SWISH","Ad-hoc/Others"] },
+      { id:"volunteerType", kind:"choice", label:"Volunteer type", required:true, options:["Skill-based | Use specific skills to help with projects","Service-based | Plan and/or execute programmes and activities","Event-based | Support during events (pre, during and/or post)"] },
+      { id:"frequency", kind:"choice", label:"How often do you volunteer?", required:true, options:["Several times a week","Once a week","A few times a month","Once a month","Every few months","Once a year"] },
+      { id:"travelTime", kind:"choice", label:"Travel time to programme", required:true, options:["<10 minutes","10 - <20 minutes","20 - <30 minutes","30 - 60 minutes",">60 minutes"] }
+    ]},
+    { title:"Why did you choose to volunteer?", text:"Pick as many as you like.", fields:[
+      { id:"whyVolunteer", kind:"multi", label:"", required:true, options:["I want to give back to the community","I believe in the work of the organisation","The volunteer opportunity fits my schedule","I like being part of the team here","It is near to my home","My friends/family encouraged me","Others"] },
+      { id:"whyOther", kind:"short", label:"Others (please share)" }
+    ]},
+    { title:"How did you know about CCSS / SG Cares Volunteer Centre @ Geylang and Serangoon?", text:"Pick as many as you like.", fields:[
+      { id:"heardFrom", kind:"multi", label:"", required:true, options:["Word of mouth","Volunteering with company/school/organisation","Social media","Google","Website","Giving.sg","TV/Newspaper/Radio/Roadshows","Others"] },
+      { id:"heardOther", kind:"short", label:"Others (please share)" }
+    ]},
+    { title:"How much do you agree?", fields:[
+      { id:"orgAppreciates", kind:"likert", scale:"agree", required:true, label:"The organisation appreciates their volunteers" },
+      { id:"orgCommsFrequent", kind:"likert", scale:"agree", required:true, label:"The organisation communicates frequently with their volunteers" },
+      { id:"orgCommsQuality", kind:"likert", scale:"agree", required:true, label:"The quality of communication from the organisation is excellent" },
+      { id:"orgListens", kind:"likert", scale:"agree", required:true, label:"The organisation listens to feedback from their volunteers" },
+      { id:"orgGivesFeedback", kind:"likert", scale:"agree", required:true, label:"The organisation gives regular feedback to volunteers" }
+    ]},
+    { title:"How satisfied are you with…", fields:[
+      { id:"satProgramme", kind:"likert", scale:"satisfied", required:true, label:"The programmes/project I volunteer(ed) with" },
+      { id:"satTime", kind:"likert", scale:"satisfied", required:true, label:"The amount of time I spend volunteering with the organisation" },
+      { id:"satStaffHelp", kind:"likert", scale:"satisfied", required:true, label:"The availability of help from staff when needed" },
+      { id:"satSkillsUsed", kind:"likert", scale:"satisfied", required:true, label:"How well my skills are being used" },
+      { id:"satTrainingQuality", kind:"likert", scale:"satisfied", required:true, label:"The quality of volunteer training I receive" },
+      { id:"satTrainingFrequency", kind:"likert", scale:"satisfied", required:true, label:"The frequency of volunteer training conducted" }
+    ]},
+    { title:"And looking ahead…", fields:[
+      { id:"meaningful", kind:"likert", scale:"agree", required:true, label:"The work I do with the organisation is meaningful" },
+      { id:"moreTime", kind:"likert", scale:"agree", required:true, label:"I would like to spend more of my time with the organisation" },
+      { id:"belonging", kind:"likert", scale:"agree", required:true, label:"I feel a sense of belonging in the organisation" },
+      { id:"recommend", kind:"likert", scale:"agree", required:true, label:"I will recommend the organisation to my friends, family and/or school" },
+      { id:"continueVolunteering", kind:"likert", scale:"agree", required:true, label:"I will continue volunteering with the organisation" }
+    ]},
+    { id:"attendedTraining", type:"choice", required:true, title:"Have you attended any training with CCSS?", options:["Yes","No"] },
+    { title:"About the training", showIf:{ id:"attendedTraining", equals:"Yes" }, fields:[
+      { id:"trainingBy", kind:"choice", label:"The training was conducted by:", required:true, options:["The programme/service that I volunteer with","An external training provider"] },
+      { id:"trainingBeneficial", kind:"likert", scale:"agree", required:true, label:"The training conducted was beneficial for me" },
+      { id:"trainingExpectations", kind:"likert", scale:"agree", required:true, label:"The training met my expectations" }
+    ]},
+    { id:"trainingWishes", type:"text", title:"What are some training and development programmes that you would like to attend?", placeholder:"e.g. sign language, caregiving, engaging children" },
+    { id:"otherFeedback", type:"text", title:"Any other feedback?", text:"Anything at all. We read every response." }
   ],
 
   /* ---------- PART 3: CONTACT UPDATE (a few fields per card) ----------
@@ -169,9 +217,9 @@ const CONFIG = {
   ],
 
   /* ---------- PART 4: LAST CARDS ---------- */
-  shoutout: { id:"shoutout", title:"Shout-out time. Who made your year better?", placeholder:"A fellow volunteer, a team lead, a moment…" },
+  shoutout: null,   // set to { id:"shoutout", title:"…", placeholder:"…" } to bring back the shout-out card
   // Lines on the final summary card: [label, id of a question or field]
-  summary: [ ["Persona","persona"], ["This year felt","satisfaction"], ["Available","availability"], ["Next year","nextYear"] ]
+  summary: [ ["Programme","programme"], ["Volunteers","frequency"], ["Why I volunteer","whyVolunteer"], ["Staying on?","continueVolunteering"] ]
 };
 /* =====================  END OF SETTINGS  ===================== */
 </script>
@@ -179,6 +227,7 @@ const CONFIG = {
 {
 const PALETTE=[["var(--tomato)","var(--ink)"],["var(--cobalt)","var(--paper)"],["var(--lime)","var(--ink)"],["var(--ink)","var(--paper)"],["var(--sun)","var(--ink)"],["var(--blush)","var(--ink)"],["var(--teal)","var(--ink)"],["var(--paper)","var(--ink)"]];
 const SHAPES=["var(--sun)","var(--lime)","var(--tomato)","var(--blush)","var(--cobalt)","var(--paper)"];
+const SCALES={agree:["Strongly Disagree","Disagree","Neutral","Agree","Strongly Agree"],satisfied:["Very Dissatisfied","Dissatisfied","Neutral","Satisfied","Very Satisfied"]};
 const FACES=[["😞","Rough"],["😕","Meh"],["🙂","Good"],["😄","Great"],["🤩","Loved it"]];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const split=o=>{const [a,...b]=String(o).split(" | ");return [a.trim(),b.join(" | ").trim()]};
@@ -211,9 +260,10 @@ function updateCard(c){
   const ids=[];
   const fields=(c.fields||[]).map(f=>{
     const k=f.kind||"short"; ids.push(f.id);
-    reg(f.id,k==="multi",k==="choice"||k==="multi"?k:"text",f.required);
+    reg(f.id,k==="multi",k==="choice"||k==="multi"||k==="likert"?"choice":"text",f.required);
     const lab=`${esc(f.label)}${f.required?' <span class="req">required</span>':""}`, fid="f-"+esc(f.id);
-    if(k==="choice"||k==="multi") return `<label>${lab}</label>${optBtns(f.id,f.options||[],k==="choice"?"single":"multi","chips")}`.replace('class="chips"','class="chips" style="margin-top:0"');
+    if(k==="likert") return `<div class="stmt">${esc(f.label)}</div><div class="lik" data-single="${esc(f.id)}">${(SCALES[f.scale]||SCALES.agree).map(o=>`<button type="button" class="opt" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>`;
+    if(k==="choice"||k==="multi") return `${f.label?`<label>${lab}</label>`:""}${optBtns(f.id,f.options||[],k==="choice"?"single":"multi","chips")}`.replace('class="chips"','class="chips" style="margin-top:0"');
     if(k==="long") return `<label for="${fid}">${lab}</label><textarea id="${fid}" data-f="${esc(f.id)}" style="min-height:90px" placeholder="${esc(f.placeholder||"")}"></textarea>`;
     const t={email:"email",phone:"tel",date:"date"}[k]||"text", ac={email:"email",phone:f.id==="mobile"?"tel":"off"}[k]||(f.id==="name"?"name":"off");
     return `<label for="${fid}">${lab}</label><input id="${fid}" type="${t}" data-f="${esc(f.id)}" data-kind="${k}" autocomplete="${ac}" placeholder="${esc(f.placeholder||"")}"><div class="err" data-err="${esc(f.id)}"></div>`;
@@ -223,8 +273,8 @@ function updateCard(c){
 
 const C=[];
 CONFIG.recap.forEach(c=>C.push({auto:c.type==="list"?8:c.type==="number"?6:5,html:recapCard(c),photo:!!c.photo}));
-CONFIG.survey.forEach(q=>{const r=surveyCard(q);C.push({html:r.html,ids:r.ids})});
-CONFIG.update.forEach(u=>{const r=updateCard(u);C.push({html:r.html,ids:r.ids,scrolly:true})});
+CONFIG.survey.forEach(q=>{const r=q.fields?updateCard(q):surveyCard(q);C.push({html:r.html,ids:r.ids,scrolly:!!q.fields,showIf:q.showIf})});
+CONFIG.update.forEach(u=>{const r=updateCard(u);C.push({html:r.html,ids:r.ids,scrolly:true,showIf:u.showIf})});
 if(CONFIG.shoutout){const r=surveyCard({...CONFIG.shoutout,type:"text"});C.push({html:r.html,ids:r.ids})}
 reg("consent",false,"text",false); A.consent=false;
 C.push({final:true,scrolly:true,html:`<h2>Your ${esc(Number(CONFIG.year)+1)} volunteer card</h2><div class="summary" style="color:var(--ink)" id="sum"></div>
@@ -247,6 +297,8 @@ bars.innerHTML=C.map(()=>"<i><b></b></i>").join("");
 const cards=[...host.children],segs=[...bars.children];
 let cur=-1,timer=null,paused=false;
 
+const visible=i=>{const s=C[i]&&C[i].showIf;if(!s)return true;const v=A[s.id];return Array.isArray(v)?v.includes(s.equals):v===s.equals};
+function step(d){let j=cur+d;while(j>=0&&j<C.length&&!visible(j))j+=d;go(j)}
 function refresh(){const nx=cards[cur].querySelector("[data-next]");if(nx)nx.disabled=!cardOk(C[cur])}
 function showErr(el){const id=el.dataset.f,k=el.dataset.kind;if(k!=="email"&&k!=="phone")return;const bad=filled(id)&&!fieldOk(id);el.setAttribute("aria-invalid",bad);const e=document.querySelector(`[data-err="${CSS.escape(id)}"]`);if(e)e.textContent=bad?(k==="email"?"That email doesn't look right.":"Please include at least 8 digits."):""}
 function countUp(el){const end=Number(el.dataset.count)||0,t0=performance.now(),d=1300;
@@ -259,32 +311,33 @@ function go(i){if(i<0||i>=C.length)return;clearTimeout(timer);cur=i;
   document.querySelector(".top").style.color=fg;
   cards[i].querySelectorAll("[data-count]").forEach(countUp);
   if(C[i].final)renderSummary();schedule()}
-function schedule(){clearTimeout(timer);if(C[cur].auto&&!paused)timer=setTimeout(()=>go(cur+1),C[cur].auto*1000)}
+function schedule(){clearTimeout(timer);if(C[cur].auto&&!paused)timer=setTimeout(()=>step(1),C[cur].auto*1000)}
 const pauseBtn=document.getElementById("pause");
 pauseBtn.onclick=()=>{paused=!paused;pauseBtn.textContent=paused?"Play":"Pause";segs[cur].querySelector("b").style.animationPlayState=paused?"paused":"running";schedule()};
 
 host.addEventListener("click",e=>{
   const z=e.target.closest(".tapzone");
-  if(z){(e.clientX-z.getBoundingClientRect().left)<z.clientWidth*0.33?go(cur-1):go(cur+1);return}
+  if(z){(e.clientX-z.getBoundingClientRect().left)<z.clientWidth*0.33?step(-1):step(1);return}
   const b=e.target.closest(".opt");
   if(b){const p=b.parentElement,single=p.dataset.single,multi=p.dataset.multi;
     if(single){p.querySelectorAll(".opt").forEach(o=>o.setAttribute("aria-pressed",o===b));A[single]=/^\d+$/.test(b.dataset.v)?Number(b.dataset.v):b.dataset.v}
     if(multi){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");A[multi]=[...p.querySelectorAll("[aria-pressed=true]")].map(o=>o.dataset.v)}
     refresh();return}
-  if(e.target.closest("[data-next]"))go(cur+1);
+  if(e.target.closest("[data-next]"))step(1);
 });
 host.addEventListener("input",e=>{const f=e.target.dataset.f;if(f){A[f]=e.target.value.trim();if(e.target.getAttribute("aria-invalid")==="true")showErr(e.target)}
   if(e.target.id==="consent"){A.consent=e.target.checked;document.getElementById("send").disabled=!A.consent}
   refresh()});
 host.addEventListener("focusout",e=>{if(e.target.dataset.f)showErr(e.target)});
 document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
-  if(e.key==="ArrowRight"&&C[cur].auto)go(cur+1);if(e.key==="ArrowLeft")go(cur-1)});
+  if(e.key==="ArrowRight"&&C[cur].auto)step(1);if(e.key==="ArrowLeft")step(-1)});
 
 const show=id=>{const v=A[id];if(id==="satisfaction"&&v)return FACES[v-1][1];return Array.isArray(v)?v.join(", "):v};
 function renderSummary(){
   document.getElementById("sum").innerHTML=`<div class="name">${esc(A.name||"You")}</div><div class="stats">${(CONFIG.summary||[]).map(([l,id])=>`<div style="grid-column:1/-1"><span>${esc(l)}</span><b>${esc(show(id)||"–")}</b></div>`).join("")}</div>`}
 function payload(){const o={submittedAt:new Date().toISOString()};
-  for(const id of ORDER){const v=A[id];o[id]=Array.isArray(v)?v.join("; "):(v??"")}
+  const skip=new Set();C.forEach((c,i)=>{if(!visible(i))(c.ids||[]).forEach(id=>skip.add(id))});
+  for(const id of ORDER){const v=skip.has(id)?"":A[id];o[id]=Array.isArray(v)?v.join("; "):(v??"")}
   if(typeof o.email==="string")o.email=o.email.toLowerCase();return o}
 document.getElementById("send").onclick=async e=>{
   const btn=e.currentTarget,st=document.getElementById("status"),data=payload();
