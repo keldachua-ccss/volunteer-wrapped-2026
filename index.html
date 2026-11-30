@@ -73,7 +73,7 @@ label .req{font:600 12px Inter,sans-serif;opacity:.7}
 .stats div span{display:block;font:600 12px Inter,sans-serif;opacity:.65}
 .stats div b{font:900 19px/1.15 Archivo,sans-serif}
 .status{position:relative;font-size:14px;margin-top:10px}
-pre{position:relative;background:#fff2;padding:12px;border-radius:12px;font-size:12px;max-height:170px;over:auto;white-space:pre-wrap}
+pre{position:relative;background:#fff2;padding:12px;border-radius:12px;font-size:12px;max-height:170px;overflow:auto;white-space:pre-wrap}
 @media(prefers-reduced-motion:reduce){.card,.shape{transition:none!important}.bars i.on b{animation:none;width:100%}}
 </style>
 </head>
@@ -84,16 +84,25 @@ pre{position:relative;background:#fff2;padding:12px;border-radius:12px;font-size
   <div id="cards"></div>
 </main>
 <script>
-{
-/* ================= SETTINGS: edit these ================= */
+/* =====================================================================
+   SETTINGS: everything you edit lives in this block.
+   Rules: keep the quotes "" around text, and a comma after every } or ]
+   except the last one in a list. See the guide for step-by-step help.
+   ===================================================================== */
 const CONFIG = {
-  org: "care community services society",
+  org: "Harbourside Food Bank",
   year: 2026,
-  // Paste your Power Automate "When an HTTP request is received" URL here.
-  // Leave empty for preview mode (answers are shown, not sent).
-  flowUrl: "https://default32e8211ec3cd47439ffabeabd9b7c9.94.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/46e0bb0ed12f4b79a2a93c31a8191b0f/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=dRiHqW0SuD6wv-rBmy0RJz4cA9AUTwzv_MmWx61Q1Ts",
-  // Organisation-wide numbers for the recap cards (sample figures).
-    recap: [
+  // Paste your Power Automate "When an HTTP request is received" URL between the quotes.
+  // Leave it empty ("") for preview mode: answers are shown on screen, not sent.
+  flowUrl: "",
+  privacy: "We'll use your details only to coordinate volunteering with us. Ask us any time to update or remove them.",
+
+  /* ---------- PART 1: THE WRAPPED RECAP (plays automatically) ----------
+     Card types:
+       title  -> { type:"title",  small:"", title:"", text:"" }
+       number -> { type:"number", before:"", number:12345, unit:"", after:"" }
+       list   -> { type:"list",   title:"", items:[ ["big bit","small bit"], ... ] }      */
+  recap: [
     { type:"title",  small:"", title:"2026, wrapped. Look what we did together.", text:"A quick look back, then a few minutes to update your details and tell us how it went." },
     { type:"number", before:"More than", number:400, unit:"regular volunteers", after:"showed up for our community again and again." },
     { type:"number", before:"Together, we ran more than", number:1300, unit:"volunteering sessions", after:"That's more than 3 sessions every day of the year." },
@@ -101,208 +110,182 @@ const CONFIG = {
     { type:"number", before:"Our Impacting Lives Together series brought out more than", number:500, unit:"volunteers", after:"across FeastTogether, PlayTogether and TrekTogether." },
     { type:"title",  title:"None of it happens without you.", text:"Now it's your turn. Help us plan 2027." }
   ],
-  privacy: "We'll use your details only to coordinate volunteering with us. Ask us any time to update or remove them."
+
+  /* ---------- PART 2: FEEDBACK SURVEY (one question per card) ----------
+     Question types:
+       faces  -> 5 emoji faces, saved as 1-5
+       choice -> pick ONE option          (options:[...])
+       multi  -> pick ANY number          (options:[...])
+       scale  -> 0 to 10                  (low:"", high:"")
+       text   -> free-text box            (placeholder:"")
+     Every question needs a unique id: short, no spaces (it becomes the Excel column name).
+     required:true means they can't skip it. Add an option's description after " | ".   */
+  survey: [
+    { id:"satisfaction", type:"faces",  required:true, title:"How did volunteering with us feel this year?" },
+    { id:"persona",      type:"choice", required:true, title:"Which volunteer are you?",
+      options:["The Rock | Shows up. Every. Single. Time.","The Connector | Knows everyone's name by shift two.","The Fixer | Sees a problem, solves it before lunch.","The Spark | Brings the energy the room runs on."] },
+    { id:"nps",          type:"scale",  required:true, title:"How likely are you to tell a friend to volunteer with us?", low:"Not likely", high:"Very likely" },
+    { id:"loved",        type:"multi",  required:true, title:"What made it worth it? Pick as many as you like.",
+      options:["The people I met","Seeing the impact","Flexible shifts","Learning new skills","Good organisation","Feeling appreciated","The team leads","Giving back"] },
+    { id:"improve",      type:"text",   title:"One thing we could do better?", text:"Be honest. Only the volunteer team reads this.", placeholder:"Training, communication, scheduling, snacks…" },
+    { id:"nextYear",     type:"choice", required:true, title:"Are you with us for 2027?",
+      options:["Count me in","Probably, life permitting","Taking a break","I'm moving on"] }
+  ],
+
+  /* ---------- PART 3: CONTACT UPDATE (a few fields per card) ----------
+     Each card: { title:"", text:"", fields:[ ... ] }
+     Field kinds:
+       short    -> one-line text box
+       email    -> checked for a valid email
+       phone    -> checked for at least 8 digits
+       long     -> big text box
+       date     -> date picker
+       choice   -> pick ONE option   (options:[...])
+       multi    -> pick ANY number   (options:[...])
+     Every field needs a unique id (it becomes the Excel column name).
+     Keep the "email" field: Excel uses it to match each volunteer.   */
+  update: [
+    { title:"Let's get your details up to date", fields:[
+      { id:"name",        kind:"short", label:"Full name", required:true },
+      { id:"email",       kind:"email", label:"Email", required:true },
+      { id:"mobile",      kind:"phone", label:"Mobile", required:true },
+      { id:"contactPref", kind:"choice", label:"Best way to reach you", options:["WhatsApp","SMS","Email","Phone call"] }
+    ]},
+    { title:"Just in case", text:"Who should we call in an emergency during a shift?", fields:[
+      { id:"emergencyName",  kind:"short", label:"Emergency contact name" },
+      { id:"emergencyPhone", kind:"phone", label:"Emergency contact number" },
+      { id:"supportNotes",   kind:"long",  label:"Anything we should know to support you on shift?", placeholder:"Access needs, allergies, anything else" }
+    ]},
+    { title:"Your 2027 availability", fields:[
+      { id:"availability", kind:"multi", label:"When can you usually help?", required:true,
+        options:["Weekday mornings","Weekday afternoons","Weekday evenings","Saturdays","Sundays","Ad hoc / events only"] },
+      { id:"interests",    kind:"multi", label:"What would you like to do?",
+        options:["Same as now","Team lead","Driving / delivery","Events","Admin","Training others","Fundraising"] },
+      { id:"skills",       kind:"short", label:"Skills or languages to share", placeholder:"e.g. Mandarin, first aid, design" }
+    ]}
+  ],
+
+  /* ---------- PART 4: LAST CARDS ---------- */
+  shoutout: { id:"shoutout", title:"Shout-out time. Who made your year better?", placeholder:"A fellow volunteer, a team lead, a moment…" },
+  // Lines on the final summary card: [label, id of a question or field]
+  summary: [ ["Persona","persona"], ["This year felt","satisfaction"], ["Available","availability"], ["Next year","nextYear"] ]
 };
-/* ======================================================== */
+/* =====================  END OF SETTINGS  ===================== */
+</script>
+<script>
+{
+const PALETTE=[["var(--tomato)","var(--ink)"],["var(--cobalt)","var(--paper)"],["var(--lime)","var(--ink)"],["var(--ink)","var(--paper)"],["var(--sun)","var(--ink)"],["var(--blush)","var(--ink)"],["var(--teal)","var(--ink)"],["var(--paper)","var(--ink)"]];
+const SHAPES=["var(--sun)","var(--lime)","var(--tomato)","var(--blush)","var(--cobalt)","var(--paper)"];
+const FACES=[["😞","Rough"],["😕","Meh"],["🙂","Good"],["😄","Great"],["🤩","Loved it"]];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const split=o=>{const [a,...b]=String(o).split(" | ");return [a.trim(),b.join(" | ").trim()]};
+const A={}, RULES=[], ORDER=[];
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), phoneOk=v=>v.replace(/\D/g,"").length>=8;
+const filled=(id)=>Array.isArray(A[id])?A[id].length>0:A[id]!==undefined&&A[id]!==null&&A[id]!=="";
+function reg(id,multi,kind,required){ if(!id) return; if(!ORDER.includes(id)) ORDER.push(id); A[id]=multi?[]:(kind==="text"?"":null); RULES.push({id,kind,required}) }
+const optBtns=(id,opts,mode,cls="opts")=>`<div class="${cls}" data-${mode}="${esc(id)}">${opts.map(o=>{const [v,d]=split(o);return `<button type="button" class="opt" data-v="${esc(v)}" aria-pressed="false">${esc(v)}${d?`<br><span style="font:400 14px Inter">${esc(d)}</span>`:""}</button>`}).join("")}</div>`;
 
-const next = Number(CONFIG.year)+1;
-const A = { satisfaction:null, persona:null, nps:null, loved:[], improve:"", stay:null,
-  availability:[], interests:[], skills:"", name:"", email:"", mobile:"", contactPref:null,
-  emergencyName:"", emergencyPhone:"", supportNotes:"", shoutout:"", consent:false };
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const chipRow = (key, list, style="") => `<div class="chips" data-multi="${key}" style="${style}">${list.map(x=>`<button class="opt" data-v="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join("")}</div>`;
-const personas = [["The Rock","Shows up. Every. Single. Time."],["The Connector","Knows everyone's name by shift two."],["The Fixer","Sees a problem, solves it before lunch."],["The Spark","Brings the energy the room runs on."]];
+function recapCard(c){
+  if(c.type==="number") return `<p>${esc(c.before)}</p><div class="big" data-count="${Number(c.number)||0}">0</div><div class="unit">${esc(c.unit)}</div>${c.after?`<p class="sub" style="margin-top:12px">${esc(c.after)}</p>`:""}`;
+  if(c.type==="list") return `<h2>${esc(c.title)}</h2><ul class="moments">${(c.items||[]).map(m=>`<li><b>${esc(m[0])}</b><span>${esc(m[1])}</span></li>`).join("")}</ul>`;
+  return `${c.small?`<p class="sub">${esc(c.small)}</p>`:""}<h1>${esc(c.title)}</h1>${c.text?`<p>${esc(c.text)}</p>`:""}`;
+}
+function surveyCard(q){
+  reg(q.id,q.type==="multi",q.type==="text"?"text":q.type,q.required);
+  let body="";
+  if(q.type==="faces") body=`<div class="faces" data-single="${esc(q.id)}">${FACES.map((f,i)=>`<button type="button" class="opt" data-v="${i+1}" aria-pressed="false">${f[0]}<small>${f[1]}</small></button>`).join("")}</div>`;
+  else if(q.type==="scale") body=`<div class="scale" data-single="${esc(q.id)}">${Array.from({length:11},(_,i)=>`<button type="button" class="opt" data-v="${i}" aria-pressed="false">${i}</button>`).join("")}</div><div class="ends"><span>${esc(q.low||"0")}</span><span>${esc(q.high||"10")}</span></div>`;
+  else if(q.type==="choice") body=optBtns(q.id,q.options||[],"single");
+  else if(q.type==="multi") body=optBtns(q.id,q.options||[],"multi","chips");
+  else body=`<textarea data-f="${esc(q.id)}" placeholder="${esc(q.placeholder||"")}" style="margin-top:auto" aria-label="${esc(q.title)}"></textarea>`;
+  return {html:`<h2>${esc(q.title)}</h2>${q.text?`<p>${esc(q.text)}</p>`:""}${body}`,ids:[q.id]};
+}
+function updateCard(c){
+  const ids=[];
+  const fields=(c.fields||[]).map(f=>{
+    const k=f.kind||"short"; ids.push(f.id);
+    reg(f.id,k==="multi",k==="choice"||k==="multi"?k:"text",f.required);
+    const lab=`${esc(f.label)}${f.required?' <span class="req">required</span>':""}`, fid="f-"+esc(f.id);
+    if(k==="choice"||k==="multi") return `<label>${lab}</label>${optBtns(f.id,f.options||[],k==="choice"?"single":"multi","chips")}`.replace('class="chips"','class="chips" style="margin-top:0"');
+    if(k==="long") return `<label for="${fid}">${lab}</label><textarea id="${fid}" data-f="${esc(f.id)}" style="min-height:90px" placeholder="${esc(f.placeholder||"")}"></textarea>`;
+    const t={email:"email",phone:"tel",date:"date"}[k]||"text", ac={email:"email",phone:f.id==="mobile"?"tel":"off"}[k]||(f.id==="name"?"name":"off");
+    return `<label for="${fid}">${lab}</label><input id="${fid}" type="${t}" data-f="${esc(f.id)}" data-kind="${k}" autocomplete="${ac}" placeholder="${esc(f.placeholder||"")}"><div class="err" data-err="${esc(f.id)}"></div>`;
+  }).join("");
+  return {html:`<h2>${esc(c.title)}</h2>${c.text?`<p>${esc(c.text)}</p>`:""}${fields}`,ids,scrolly:true};
+}
 
-/* Each card: bg, fg, shapes [colour,size,x,y], auto = seconds (0 means it waits for the volunteer),
-   need = function that returns true once the card's answer is complete */
-const C = [
-  {bg:"var(--tomato)",fg:"var(--ink)",sh:[["var(--sun)",380,"-30%","58%"],["var(--blush)",160,"70%","8%"]],auto:5,html:`
-    <p class="sub">${esc(CONFIG.org)}</p>
-    <h1>${esc(CONFIG.year)}, wrapped. Look what we did together.</h1>
-    <p>A quick look back, then a few minutes to update your details and tell us how it went.</p>
-    <p class="hint">Tap the right side to go forward, the left side to go back.</p>`},
-  {bg:"var(--cobalt)",fg:"var(--paper)",sh:[["var(--lime)",300,"55%","-8%"]],auto:6,html:`
-    <p>This year, volunteers gave</p>
-    <div class="big" data-count="${Number(CONFIG.hours)}">0</div>
-    <div class="unit">hours</div>
-    <p class="sub" style="margin-top:12px">That's about ${esc(Math.round(CONFIG.hours/8).toLocaleString())} full working days for our community.</p>`},
-  {bg:"var(--lime)",fg:"var(--ink)",sh:[["var(--teal)",240,"-20%","62%"],["var(--cobalt)",90,"78%","22%"]],auto:6,html:`
-    <p>We were</p>
-    <div class="big" data-count="${Number(CONFIG.volunteers)}">0</div>
-    <div class="unit">volunteers strong</div>
-    <p style="margin-top:16px"><b>${esc(CONFIG.newVolunteers)}</b> of you joined for the first time this year. Welcome!</p>`},
-  {bg:"var(--ink)",fg:"var(--paper)",sh:[["var(--sun)",120,"70%","12%"],["var(--tomato)",60,"10%","70%"]],auto:7,html:`
-    <h2>Together, we made this happen</h2>
-    <ul class="moments" style="color:var(--sun)">${CONFIG.impact.map(m=>`<li><b>${esc(m[0])}</b><span style="color:var(--paper)">${esc(m[1])}</span></li>`).join("")}</ul>`},
-  {bg:"var(--sun)",fg:"var(--ink)",sh:[["var(--paper)",260,"50%","-10%"]],auto:8,html:`
-    <h2>Moments we'll remember</h2>
-    <ul class="moments">${CONFIG.moments.map(m=>`<li><b>${esc(m[0])}</b><span>${esc(m[1])}</span></li>`).join("")}</ul>`},
-  {bg:"var(--tomato)",fg:"var(--ink)",sh:[["var(--ink)",420,"20%","55%"]],auto:5,html:`
-    <h1>None of it happens without you.</h1>
-    <p>Now it's your turn. Help us plan ${esc(next)}.</p>`},
+const C=[];
+CONFIG.recap.forEach(c=>C.push({auto:c.type==="list"?8:c.type==="number"?6:5,html:recapCard(c)}));
+CONFIG.survey.forEach(q=>{const r=surveyCard(q);C.push({html:r.html,ids:r.ids})});
+CONFIG.update.forEach(u=>{const r=updateCard(u);C.push({html:r.html,ids:r.ids,scrolly:true})});
+if(CONFIG.shoutout){const r=surveyCard({...CONFIG.shoutout,type:"text"});C.push({html:r.html,ids:r.ids})}
+reg("consent",false,"text",false); A.consent=false;
+C.push({final:true,scrolly:true,html:`<h2>Your ${esc(Number(CONFIG.year)+1)} volunteer card</h2><div class="summary" style="color:var(--ink)" id="sum"></div>
+  <label class="check"><input type="checkbox" id="consent"><span>${esc(CONFIG.privacy)}</span></label>
+  <button class="next" id="send" disabled style="background:var(--lime);color:var(--ink)">Send my update</button><div class="status" id="status" role="status"></div>`});
 
-  {bg:"var(--blush)",fg:"var(--ink)",sh:[["var(--tomato)",200,"68%","4%"]],need:()=>A.satisfaction!==null,html:`
-    <h2>How did volunteering with us feel this year?</h2>
-    <div class="faces" data-single="satisfaction">
-      ${[["😞","Rough"],["😕","Meh"],["🙂","Good"],["😄","Great"],["🤩","Loved it"]].map((f,i)=>`<button class="opt" data-v="${i+1}" aria-pressed="false">${f[0]}<small>${f[1]}</small></button>`).join("")}
-    </div>`},
-  {bg:"var(--sun)",fg:"var(--ink)",sh:[["var(--paper)",260,"50%","-10%"]],need:()=>A.persona!==null,html:`
-    <h2>Which volunteer are you?</h2>
-    <div class="opts" data-single="persona">
-      ${personas.map(p=>`<button class="opt" data-v="${esc(p[0])}" aria-pressed="false">${esc(p[0])}<br><span style="font:400 14px Inter">${esc(p[1])}</span></button>`).join("")}
-    </div>`},
-  {bg:"var(--teal)",fg:"var(--ink)",sh:[["var(--lime)",220,"-25%","-4%"]],need:()=>A.nps!==null,html:`
-    <h2>How likely are you to tell a friend to volunteer with us?</h2>
-    <div class="scale" data-single="nps">${Array.from({length:11},(_,i)=>`<button class="opt" data-v="${i}" aria-pressed="false">${i}</button>`).join("")}</div>
-    <div class="ends"><span>Not likely</span><span>Very likely</span></div>`},
-  {bg:"var(--paper)",fg:"var(--ink)",sh:[["var(--blush)",300,"45%","-12%"]],need:()=>A.loved.length>0,html:`
-    <h2>What made it worth it? Pick as many as you like.</h2>
-    ${chipRow("loved",["The people I met","Seeing the impact","Flexible shifts","Learning new skills","Good organisation","Feeling appreciated","The team leads","Giving back"])}`},
-  {bg:"var(--tomato)",fg:"var(--ink)",sh:[["var(--ink)",140,"74%","6%"]],html:`
-    <h2>One thing we could do better?</h2>
-    <p>Be honest. Only the volunteer team reads this.</p>
-    <textarea id="improve" placeholder="Training, communication, scheduling, snacks…" style="margin-top:auto"></textarea>`},
-  {bg:"var(--cobalt)",fg:"var(--paper)",sh:[["var(--sun)",200,"-20%","70%"]],need:()=>A.stay!==null,html:`
-    <h2>Are you with us for ${esc(next)}?</h2>
-    <div class="opts" data-single="stay">
-      ${["Count me in","Probably, life permitting","Taking a break","I'm moving on"].map(x=>`<button class="opt" data-v="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join("")}
-    </div>`},
+const ruleOf=id=>RULES.find(r=>r.id===id);
+const fieldOk=id=>{const r=ruleOf(id),v=A[id];if(!filled(id))return !r.required;const el=document.querySelector(`[data-f="${CSS.escape(id)}"]`),k=el&&el.dataset.kind;return k==="email"?emailOk(v):k==="phone"?phoneOk(v):true};
+const cardOk=c=>!c.ids||c.ids.every(fieldOk);
 
-  {bg:"var(--lime)",fg:"var(--ink)",cls:"scrolly",sh:[["var(--cobalt)",150,"74%","2%"]],need:()=>validDetails(false),html:`
-    <h2>Let's get your details up to date</h2>
-    <label for="f-name">Full name <span class="req">required</span></label>
-    <input id="f-name" autocomplete="name" data-f="name">
-    <label for="f-email">Email <span class="req">required</span></label>
-    <input id="f-email" type="email" autocomplete="email" data-f="email">
-    <div class="err" id="e-email"></div>
-    <label for="f-mobile">Mobile <span class="req">required</span></label>
-    <input id="f-mobile" type="tel" autocomplete="tel" data-f="mobile">
-    <div class="err" id="e-mobile"></div>
-    <label>Best way to reach you</label>
-    <div class="chips" data-single="contactPref" style="margin-top:0">${["WhatsApp","SMS","Email","Phone call"].map(x=>`<button class="opt" data-v="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join("")}</div>`},
-  {bg:"var(--paper)",fg:"var(--ink)",cls:"scrolly",sh:[["var(--sun)",180,"-18%","-4%"]],html:`
-    <h2>Just in case</h2>
-    <p>Who should we call in an emergency during a shift?</p>
-    <label for="f-ename">Emergency contact name</label>
-    <input id="f-ename" data-f="emergencyName" autocomplete="off">
-    <label for="f-ephone">Emergency contact number</label>
-    <input id="f-ephone" type="tel" data-f="emergencyPhone" autocomplete="off">
-    <label for="f-notes">Anything we should know to support you on shift? (optional)</label>
-    <textarea id="f-notes" data-f="supportNotes" style="min-height:90px" placeholder="Access needs, allergies, anything else"></textarea>`},
-  {bg:"var(--blush)",fg:"var(--ink)",cls:"scrolly",sh:[["var(--tomato)",130,"76%","2%"]],need:()=>A.availability.length>0,html:`
-    <h2>Your ${esc(next)} availability</h2>
-    <label>When can you usually help? <span class="req">pick at least one</span></label>
-    ${chipRow("availability",["Weekday mornings","Weekday afternoons","Weekday evenings","Saturdays","Sundays","Ad hoc / events only"],"margin-top:0")}
-    <label>What would you like to do?</label>
-    ${chipRow("interests",["Same as now","Team lead","Driving / delivery","Events","Admin","Training others","Fundraising"],"margin-top:0")}
-    <label for="f-skills">Skills or languages to share (optional)</label>
-    <input id="f-skills" data-f="skills" placeholder="e.g. Mandarin, first aid, design">`},
-  {bg:"var(--sun)",fg:"var(--ink)",sh:[["var(--blush)",180,"-18%","8%"]],html:`
-    <h2>Shout-out time. Who made your year better?</h2>
-    <textarea id="shoutout" data-f="shoutout" placeholder="A fellow volunteer, a team lead, a moment…" style="margin-top:auto"></textarea>`},
-  {bg:"var(--ink)",fg:"var(--paper)",cls:"scrolly",sh:[["var(--tomato)",240,"58%","-6%"]],final:true,html:`
-    <h2>Your ${esc(next)} volunteer card</h2>
-    <div class="summary" style="color:var(--ink)" id="sum"></div>
-    <label class="check"><input type="checkbox" id="consent"><span>${esc(CONFIG.privacy)}</span></label>
-    <button class="next" id="send" disabled style="background:var(--lime);color:var(--ink)">Send my update</button>
-    <div class="status" id="status" role="status"></div>`}
-];
-
-const host=document.getElementById("cards"), bars=document.getElementById("bars");
-document.getElementById("org").textContent = CONFIG.org;
-host.innerHTML = C.map((c,i)=>`<section class="card ${c.cls||""}" style="background:${c.bg};color:${c.fg}" aria-label="Card ${i+1} of ${C.length}">
-  ${c.sh.map(s=>`<div class="shape" style="background:${s[0]};width:${s[1]}px;height:${s[1]}px;left:${s[2]};top:${s[3]}"></div>`).join("")}
+const host=document.getElementById("cards"),bars=document.getElementById("bars");
+document.getElementById("org").textContent=CONFIG.org;
+host.innerHTML=C.map((c,i)=>{const [bg,fg]=c.final?PALETTE[3]:PALETTE[i%PALETTE.length];let s1=SHAPES[i%SHAPES.length];if(s1===bg)s1=SHAPES[(i+1)%SHAPES.length];
+  const pos=[["55%","-8%",280],["-25%","60%",320],["70%","4%",170],["-18%","-4%",200]][i%4];
+  return `<section class="card${c.scrolly?" scrolly":""}" style="background:${bg};color:${fg}" aria-label="Card ${i+1} of ${C.length}">
+  <div class="shape" style="background:${s1};width:${pos[2]}px;height:${pos[2]}px;left:${pos[0]};top:${pos[1]}"></div>
   ${c.auto?'<div class="tapzone"></div>':""}${c.html}
-  ${!c.auto&&!c.final?`<button class="next" data-next ${c.need?"disabled":""}>${c.need?"Continue":"Next"}</button>`:""}</section>`).join("");
-bars.innerHTML = C.map(()=>'<i><b></b></i>').join("");
-const cards=[...host.children], segs=[...bars.children];
-let cur=-1, timer=null, paused=false;
+  ${!c.auto&&!c.final?`<button class="next" data-next ${cardOk(c)?"":"disabled"}>Continue</button>`:""}</section>`}).join("");
+bars.innerHTML=C.map(()=>"<i><b></b></i>").join("");
+const cards=[...host.children],segs=[...bars.children];
+let cur=-1,timer=null,paused=false;
 
-const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-const mobileOk=v=>v.replace(/[^\d]/g,"").length>=8;
-function validDetails(show){
-  const ok={email:emailOk(A.email),mobile:mobileOk(A.mobile)};
-  if(show){
-    for(const k of ["email","mobile"]){
-      const el=document.querySelector(`[data-f=${k}]`), bad=A[k]!==""&&!ok[k];
-      el.setAttribute("aria-invalid",bad);
-      document.getElementById("e-"+k).textContent = bad ? (k==="email"?"That email doesn't look right.":"Please include at least 8 digits.") : "";
-    }
-  }
-  return A.name.length>1 && ok.email && ok.mobile;
-}
-function refresh(){
-  const nx=cards[cur].querySelector("[data-next]");
-  if(nx&&C[cur].need) nx.disabled=!C[cur].need();
-}
-function countUp(el){
-  const end=Number(el.dataset.count)||0, t0=performance.now(), d=1300;
+function refresh(){const nx=cards[cur].querySelector("[data-next]");if(nx)nx.disabled=!cardOk(C[cur])}
+function showErr(el){const id=el.dataset.f,k=el.dataset.kind;if(k!=="email"&&k!=="phone")return;const bad=filled(id)&&!fieldOk(id);el.setAttribute("aria-invalid",bad);const e=document.querySelector(`[data-err="${CSS.escape(id)}"]`);if(e)e.textContent=bad?(k==="email"?"That email doesn't look right.":"Please include at least 8 digits."):""}
+function countUp(el){const end=Number(el.dataset.count)||0,t0=performance.now(),d=1300;
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=end.toLocaleString();return}
-  const step=t=>{const p=Math.min(1,(t-t0)/d);el.textContent=Math.round(end*(1-(1-p)**3)).toLocaleString();if(p<1)requestAnimationFrame(step)};
-  requestAnimationFrame(step);
-}
-function go(i){
-  if(i<0||i>=C.length) return;
-  clearTimeout(timer); cur=i;
+  const step=t=>{const p=Math.min(1,(t-t0)/d);el.textContent=Math.round(end*(1-(1-p)**3)).toLocaleString();if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function go(i){if(i<0||i>=C.length)return;clearTimeout(timer);cur=i;
   cards.forEach((c,k)=>c.classList.toggle("on",k===i));
-  segs.forEach((s,k)=>{s.className=k<i?"done":k===i&&C[i].auto?"on":"";s.style.color=C[i].fg;s.style.setProperty("--dur",C[i].auto+"s")});
-  document.querySelector(".top").style.color=C[i].fg;
+  const fg=cards[i].style.color;
+  segs.forEach((s,k)=>{s.className=k<i?"done":k===i&&C[i].auto?"on":"";s.style.color=fg;s.style.setProperty("--dur",(C[i].auto||6)+"s")});
+  document.querySelector(".top").style.color=fg;
   cards[i].querySelectorAll("[data-count]").forEach(countUp);
-  if(C[i].final) renderSummary();
-  schedule();
-}
-function schedule(){ clearTimeout(timer); if(C[cur].auto&&!paused) timer=setTimeout(()=>go(cur+1),C[cur].auto*1000) }
+  if(C[i].final)renderSummary();schedule()}
+function schedule(){clearTimeout(timer);if(C[cur].auto&&!paused)timer=setTimeout(()=>go(cur+1),C[cur].auto*1000)}
 const pauseBtn=document.getElementById("pause");
-pauseBtn.onclick=()=>{paused=!paused;pauseBtn.textContent=paused?"Play":"Pause";const b=segs[cur].querySelector("b");b.style.animationPlayState=paused?"paused":"running";schedule()};
+pauseBtn.onclick=()=>{paused=!paused;pauseBtn.textContent=paused?"Play":"Pause";segs[cur].querySelector("b").style.animationPlayState=paused?"paused":"running";schedule()};
 
 host.addEventListener("click",e=>{
   const z=e.target.closest(".tapzone");
-  if(z){ (e.clientX-z.getBoundingClientRect().left) < z.clientWidth*0.33 ? go(cur-1) : go(cur+1); return }
+  if(z){(e.clientX-z.getBoundingClientRect().left)<z.clientWidth*0.33?go(cur-1):go(cur+1);return}
   const b=e.target.closest(".opt");
-  if(b){
-    const single=b.parentElement.dataset.single, multi=b.parentElement.dataset.multi;
-    if(single){ b.parentElement.querySelectorAll(".opt").forEach(o=>o.setAttribute("aria-pressed",o===b)); A[single]=/^\d+$/.test(b.dataset.v)?Number(b.dataset.v):b.dataset.v }
-    if(multi){ b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"); A[multi]=[...b.parentElement.querySelectorAll("[aria-pressed=true]")].map(o=>o.dataset.v) }
-    refresh(); return;
-  }
-  if(e.target.closest("[data-next]")) go(cur+1);
+  if(b){const p=b.parentElement,single=p.dataset.single,multi=p.dataset.multi;
+    if(single){p.querySelectorAll(".opt").forEach(o=>o.setAttribute("aria-pressed",o===b));A[single]=/^\d+$/.test(b.dataset.v)?Number(b.dataset.v):b.dataset.v}
+    if(multi){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");A[multi]=[...p.querySelectorAll("[aria-pressed=true]")].map(o=>o.dataset.v)}
+    refresh();return}
+  if(e.target.closest("[data-next]"))go(cur+1);
 });
-host.addEventListener("input",e=>{
-  const f=e.target.dataset.f; if(f) A[f]=e.target.value.trim();
-  if(e.target.id==="improve") A.improve=e.target.value.trim();
-  if(e.target.id==="consent"){ A.consent=e.target.checked; document.getElementById("send").disabled=!A.consent }
-  refresh();
-});
-host.addEventListener("focusout",e=>{ if(["email","mobile"].includes(e.target.dataset.f)) validDetails(true) });
-document.addEventListener("keydown",e=>{
-  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-  if(e.key==="ArrowRight"&&C[cur].auto) go(cur+1);
-  if(e.key==="ArrowLeft") go(cur-1);
-});
+host.addEventListener("input",e=>{const f=e.target.dataset.f;if(f){A[f]=e.target.value.trim();if(e.target.getAttribute("aria-invalid")==="true")showErr(e.target)}
+  if(e.target.id==="consent"){A.consent=e.target.checked;document.getElementById("send").disabled=!A.consent}
+  refresh()});
+host.addEventListener("focusout",e=>{if(e.target.dataset.f)showErr(e.target)});
+document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(e.key==="ArrowRight"&&C[cur].auto)go(cur+1);if(e.key==="ArrowLeft")go(cur-1)});
 
+const show=id=>{const v=A[id];if(id==="satisfaction"&&v)return FACES[v-1][1];return Array.isArray(v)?v.join(", "):v};
 function renderSummary(){
-  const felt=["","Rough","Meh","Good","Great","Loved it"][A.satisfaction]||"–";
-  document.getElementById("sum").innerHTML=`<div class="name">${esc(A.name||"You")}</div><div class="stats">
-    <div><span>Persona</span><b>${esc(A.persona||"–")}</b></div><div><span>${esc(CONFIG.year)} felt</span><b>${esc(felt)}</b></div>
-    <div style="grid-column:1/-1"><span>Available</span><b>${esc(A.availability.join(", ")||"–")}</b></div>
-    <div style="grid-column:1/-1"><span>Next year</span><b>${esc(A.stay||"–")}</b></div></div>`;
-}
-function payload(){
-  const j=a=>a.join("; ");
-  return { submittedAt:new Date().toISOString(), name:A.name, email:A.email.toLowerCase(), mobile:A.mobile, contactPref:A.contactPref||"",
-    emergencyName:A.emergencyName, emergencyPhone:A.emergencyPhone, supportNotes:A.supportNotes,
-    availability:j(A.availability), interests:j(A.interests), skills:A.skills, nextYear:A.stay||"",
-    satisfaction:A.satisfaction, nps:A.nps, persona:A.persona||"", loved:j(A.loved), improve:A.improve, shoutout:A.shoutout, consent:A.consent };
-}
+  document.getElementById("sum").innerHTML=`<div class="name">${esc(A.name||"You")}</div><div class="stats">${(CONFIG.summary||[]).map(([l,id])=>`<div style="grid-column:1/-1"><span>${esc(l)}</span><b>${esc(show(id)||"–")}</b></div>`).join("")}</div>`}
+function payload(){const o={submittedAt:new Date().toISOString()};
+  for(const id of ORDER){const v=A[id];o[id]=Array.isArray(v)?v.join("; "):(v??"")}
+  if(typeof o.email==="string")o.email=o.email.toLowerCase();return o}
 document.getElementById("send").onclick=async e=>{
-  const btn=e.currentTarget, st=document.getElementById("status"), data=payload();
-  if(!CONFIG.flowUrl){ st.innerHTML=`Preview mode: nothing was sent. This is the row that would land in Excel:<pre>${esc(JSON.stringify(data,null,2))}</pre>`; return }
-  btn.disabled=true; btn.textContent="Sending…";
-  try{
-    // text/plain avoids a CORS preflight; the flow parses the JSON body.
-    await fetch(CONFIG.flowUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(data)});
-    btn.textContent="Sent. Thank you!"; st.textContent=`See you in ${next}, ${A.name.split(" ")[0]}.`;
-  }catch(err){ btn.disabled=false; btn.textContent="Try again"; st.textContent="Couldn't send. Check your connection and tap again." }
+  const btn=e.currentTarget,st=document.getElementById("status"),data=payload();
+  if(!CONFIG.flowUrl){st.innerHTML=`Preview mode: nothing was sent.<br>Excel columns needed (in this order):<pre>${esc(Object.keys(data).join("\t"))}</pre>The row that would be added:<pre>${esc(JSON.stringify(data,null,2))}</pre>`;return}
+  btn.disabled=true;btn.textContent="Sending…";
+  try{await fetch(CONFIG.flowUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(data)});
+    btn.textContent="Sent. Thank you!";st.textContent=`See you in ${Number(CONFIG.year)+1}${A.name?", "+String(A.name).split(" ")[0]:""}.`}
+  catch(err){btn.disabled=false;btn.textContent="Try again";st.textContent="Couldn't send. Check your connection and tap again."}
 };
 go(0);
 }
