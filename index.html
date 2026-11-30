@@ -93,11 +93,14 @@ const CONFIG = {
   // Leave empty for preview mode (answers are shown, not sent).
   flowUrl: "https://default32e8211ec3cd47439ffabeabd9b7c9.94.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/46e0bb0ed12f4b79a2a93c31a8191b0f/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=dRiHqW0SuD6wv-rBmy0RJz4cA9AUTwzv_MmWx61Q1Ts",
   // Organisation-wide numbers for the recap cards (sample figures).
-  sessions: <3100,
-  regularVolunteers: <404,
-  schoolVolunteers: <1533,
-  impact: [["18,400","meals served"],["1,250","families supported"],["46","community events"]],
-  moments: [["Mar","Ramadan meal drive: 3,200 packs in 4 days"],["Aug","National Day hamper run with 120 volunteers"],["Dec","Year-end food drive, our busiest week ever"]],
+    recap: [
+    { type:"title",  small:"", title:"2026, wrapped. Look what we did together.", text:"A quick look back, then a few minutes to update your details and tell us how it went." },
+    { type:"number", before:"More than", number:400, unit:"regular volunteers", after:"showed up for our community again and again." },
+    { type:"number", before:"Together, we ran more than", number:1300, unit:"volunteering sessions", after:"That's more than 3 sessions every day of the year." },
+    { type:"number", before:"We welcomed", number:200, unit:"new volunteers", after:"onboarded this year. Welcome to the family!" },
+    { type:"number", before:"Our Impacting Lives Together series brought out more than", number:500, unit:"volunteers", after:"across FeastTogether, PlayTogether and TrekTogether." },
+    { type:"title",  title:"None of it happens without you.", text:"Now it's your turn. Help us plan 2027." }
+  ],
   privacy: "We'll use your details only to coordinate volunteering with us. Ask us any time to update or remove them."
 };
 /* ======================================================== */
