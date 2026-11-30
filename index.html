@@ -34,7 +34,8 @@ body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.5 Inter,syste
 h1,h2{font-family:Archivo,sans-serif;font-weight:900;line-height:1.02;margin:0 0 14px;letter-spacing:-.02em;text-wrap:balance;position:relative}
 h1{font-size:clamp(38px,11vw,52px)}
 h2{font-size:clamp(28px,8vw,36px)}
-.big{font:900 clamp(84px,28vw,140px)/.9 Archivo,sans-serif;letter-spacing:-.05em;position:relative;margin:auto 0 0 8px}
+.big{font:900 clamp(84px,28vw,140px)/.9 Archivo,sans-serif;letter-spacing:-.05em;position:relative;margin:0 0 8px}
+.pic{position:relative;display:block;width:100%;flex:1 1 0;min-height:140px;max-height:58%;object-fit:cover;border-radius:22px;transform:rotate(-2deg);box-shadow:10px 10px 0 #0004;margin:4px 0 22px;background:#0002}
 .unit{font:700 22px Archivo,sans-serif;position:relative}
 p{margin:0 0 12px;font-size:17px;position:relative;max-width:34ch}
 .sub{opacity:.8}
@@ -90,7 +91,7 @@ pre{position:relative;background:#fff2;padding:12px;border-radius:12px;font-size
    except the last one in a list. See the guide for step-by-step help.
    ===================================================================== */
 const CONFIG = {
-  org: "care community services society",
+  org: "Harbourside Food Bank",
   year: 2026,
   // Paste your Power Automate "When an HTTP request is received" URL between the quotes.
   // Leave it empty ("") for preview mode: answers are shown on screen, not sent.
@@ -101,7 +102,9 @@ const CONFIG = {
      Card types:
        title  -> { type:"title",  small:"", title:"", text:"" }
        number -> { type:"number", before:"", number:12345, unit:"", after:"" }
-       list   -> { type:"list",   title:"", items:[ ["big bit","small bit"], ... ] }      */
+       list   -> { type:"list",   title:"", items:[ ["big bit","small bit"], ... ] }
+     Photos (optional, any card): add  photo:"photos/yourfile.jpg", alt:"what the photo shows"
+     after uploading the photo into a "photos" folder in the same GitHub repository.      */
   recap: [
     { type:"title",  small:"", title:"2026, wrapped. Look what we did together.", text:"A quick look back, then a few minutes to update your details and tell us how it went." },
     { type:"number", before:"More than", number:400, unit:"regular volunteers", after:"showed up for our community again and again." },
@@ -186,7 +189,11 @@ function reg(id,multi,kind,required){ if(!id) return; if(!ORDER.includes(id)) OR
 const optBtns=(id,opts,mode,cls="opts")=>`<div class="${cls}" data-${mode}="${esc(id)}">${opts.map(o=>{const [v,d]=split(o);return `<button type="button" class="opt" data-v="${esc(v)}" aria-pressed="false">${esc(v)}${d?`<br><span style="font:400 14px Inter">${esc(d)}</span>`:""}</button>`}).join("")}</div>`;
 
 function recapCard(c){
-  if(c.type==="number") return `<p style="margin-top:auto">${esc(c.before)}</p><div class="big" data-count="${Number(c.number)||0}">0</div><div class="unit">${esc(c.unit)}</div>${c.after?`<p class="sub" style="margin-top:12px">${esc(c.after)}</p>`:""}`;
+  const pic=c.photo?`<img class="pic" src="${esc(c.photo)}" alt="${esc(c.alt||"")}" onerror="this.remove()">`:"";
+  return pic+recapBody(c);
+}
+function recapBody(c){
+  if(c.type==="number") return `<p style="margin:auto 0 -4px">${esc(c.before)}</p><div class="big" data-count="${Number(c.number)||0}">0</div><div class="unit">${esc(c.unit)}</div>${c.after?`<p class="sub" style="margin-top:12px">${esc(c.after)}</p>`:""}`;
   if(c.type==="list") return `<h2>${esc(c.title)}</h2><ul class="moments">${(c.items||[]).map(m=>`<li><b>${esc(m[0])}</b><span>${esc(m[1])}</span></li>`).join("")}</ul>`;
   return `${c.small?`<p class="sub">${esc(c.small)}</p>`:""}<h1>${esc(c.title)}</h1>${c.text?`<p>${esc(c.text)}</p>`:""}`;
 }
@@ -215,7 +222,7 @@ function updateCard(c){
 }
 
 const C=[];
-CONFIG.recap.forEach(c=>C.push({auto:c.type==="list"?8:c.type==="number"?6:5,html:recapCard(c)}));
+CONFIG.recap.forEach(c=>C.push({auto:c.type==="list"?8:c.type==="number"?6:5,html:recapCard(c),photo:!!c.photo}));
 CONFIG.survey.forEach(q=>{const r=surveyCard(q);C.push({html:r.html,ids:r.ids})});
 CONFIG.update.forEach(u=>{const r=updateCard(u);C.push({html:r.html,ids:r.ids,scrolly:true})});
 if(CONFIG.shoutout){const r=surveyCard({...CONFIG.shoutout,type:"text"});C.push({html:r.html,ids:r.ids})}
@@ -233,7 +240,7 @@ document.getElementById("org").textContent=CONFIG.org;
 host.innerHTML=C.map((c,i)=>{const [bg,fg]=c.final?PALETTE[3]:PALETTE[i%PALETTE.length];let s1=SHAPES[i%SHAPES.length];if(s1===bg)s1=SHAPES[(i+1)%SHAPES.length];
   const pos=[["55%","-8%",280],["62%","-10%",240],["70%","4%",170],["58%","-6%",200]][i%4];
   return `<section class="card${c.scrolly?" scrolly":""}" style="background:${bg};color:${fg}" aria-label="Card ${i+1} of ${C.length}">
-  <div class="shape" style="background:${s1};width:${pos[2]}px;height:${pos[2]}px;left:${pos[0]};top:${pos[1]}"></div>
+  ${c.photo?"":`<div class="shape" style="background:${s1};width:${pos[2]}px;height:${pos[2]}px;left:${pos[0]};top:${pos[1]}"></div>`}
   ${c.auto?'<div class="tapzone"></div>':""}${c.html}
   ${!c.auto&&!c.final?`<button class="next" data-next ${cardOk(c)?"":"disabled"}>Continue</button>`:""}</section>`}).join("");
 bars.innerHTML=C.map(()=>"<i><b></b></i>").join("");
