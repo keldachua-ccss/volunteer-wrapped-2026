@@ -137,11 +137,11 @@ const CONFIG = {
      Photos (optional, any card): add  photo:"photos/yourfile.jpg", alt:"what the photo shows"
      after uploading the photo into a "photos" folder in the same GitHub repository.      */
   recap: [
-    { type:"title",  small:"", title:"2026, wrapped. Look what we did together.", text:"A quick look at 2026, then a few minutes to update your details and tell us how it went.", photo:"photos/vad-group.jpg", alt:"Volunteers celebrating at Volunteer Appreciation Day 2025" },
-    { type:"number", before:"More than", number:400, unit:"regular volunteers", after:"showed up for our community again and again.", photo:"photos/playtogether.jpg", alt:"Volunteers at their PlayTogether booth" },
-    { type:"number", before:"Together, we ran more than", number:1300, unit:"volunteering sessions", after:"That's more than 3 sessions every day of the year.", photo:"photos/care-session.jpg", alt:"A volunteer doing a craft activity with a senior" },
-    { type:"number", before:"We welcomed", number:200, unit:"new volunteers", after:"onboarded this year. Welcome to the family!", photo:"photos/golf-crew.jpg", alt:"Volunteers in orange shirts at a golf driving range" },
-    { type:"title",  title:"We couldn't have done it without YOU!", text:"Please take a few moments to help us plan for 2027.", photo:"photos/feasttogether.jpg", alt:"Volunteers and seniors at FeastTogether" }
+    { type:"title",  small:"", title:"2026, wrapped. look what we did together.", text:"a quick look at 2026, then a few minutes to update your details and tell us how it went.", photo:"photos/vad-group.jpg", alt:"volunteers celebrating at volunteer appreciation day" },
+    { type:"number", before:"more than", number:400, unit:"regular volunteers", after:"showed up for our community again and again.", photo:"photos/playtogether.jpg", alt:"volunteers at their PlayTogether booth" },
+    { type:"number", before:"together, we ran more than", number:1300, unit:"volunteering sessions", after:"that's more than 3 sessions every day of the year.", photo:"photos/care-session.jpg", alt:"volunteer doing a craft activity with a senior" },
+    { type:"number", before:"we welcomed", number:200, unit:"new volunteers", after:"onboarded this year. welcome to the family!", photo:"photos/golf-crew.jpg", alt:"senior beneficiaries at a golf driving range" },
+    { type:"title",  title:"we couldn't have done it without YOU!", text:"please take a few moments to help us plan for 2027.", photo:"photos/feasttogether.jpg", alt:"FeastTogether" }
   ],
 
   /* ---------- PART 2: FEEDBACK SURVEY (one question per card) ----------
@@ -162,27 +162,27 @@ const CONFIG = {
       { id:"age", kind:"choice", label:"Age", required:true, options:["<18","18-24","25-29","30-39","40-49","50-59","60 and above"] },
       { id:"employment", kind:"choice", label:"Employment Status", required:true, options:["Employed full time","Employed part time","Self employed","Full time student","Retired","Others"] }
     ]},
-    { title:"Your volunteering", fields:[
+    { title:"your volunteering", fields:[
       { id:"programme", kind:"multi", label:"Programme (pick all that apply)", required:true, options:["Ad-hoc","CareKids","CareElderly@Golden Ginger","CareElderly@Circuit","d'Klub@CarePoint","d'Klub@CCK","d'Klub@Cheng San","d'Klub@East Canberra","d'Klub@Nee Soon","d'Klub@Stirling View","SWISH","Youth Space"] },
       { id:"frequency", kind:"choice", label:"How often do you volunteer?", required:true, options:["Several times a week","Once a week","A few times a month","Once a month","Every few months","Once a year"] },
       { id:"travelTime", kind:"choice", label:"Travel time to programme", required:true, options:["<10 minutes","10 - <20 minutes","20 - <30 minutes","30 - 60 minutes",">60 minutes"] }
     ]},
-    { title:"Why did you choose to volunteer?", text:"Pick as many as you like.", fields:[
+    { title:"why did you choose to volunteer?", text:"pick as many as you like.", fields:[
       { id:"whyVolunteer", kind:"multi", label:"", required:true, options:["I want to give back to the community","I believe in the work of the organisation","The volunteer opportunity fits my schedule","I like being part of the team here","It is near to my home","My friends/family encouraged me","Others"] },
       { id:"whyOther", kind:"short", label:"Others (please share)" }
     ]},
-    { title:"How did you know about us?", text:"Pick as many as you like.", fields:[
+    { title:"how did you know about us?", text:"pick as many as you like.", fields:[
       { id:"heardFrom", kind:"multi", label:"", required:true, options:["Word of mouth","Volunteering with company/school/organisation","Social media","Google","Website","Giving.sg","TV/Newspaper/Radio/Roadshows","Trinity","Others"] },
       { id:"heardOther", kind:"short", label:"Others (please share)" }
     ]},
-    { title:"To what extent do you agree with the following statements:", fields:[
+    { title:"to what extent do you agree with the following statements:", fields:[
       { id:"orgAppreciates", kind:"likert", scale:"agree", required:true, label:"The organisation appreciates their volunteers" },
       { id:"orgCommsFrequent", kind:"likert", scale:"agree", required:true, label:"The organisation communicates frequently with their volunteers" },
       { id:"orgCommsQuality", kind:"likert", scale:"agree", required:true, label:"The quality of communication from the organisation is excellent" },
       { id:"orgListens", kind:"likert", scale:"agree", required:true, label:"The organisation listens to feedback from their volunteers" },
       { id:"orgGivesFeedback", kind:"likert", scale:"agree", required:true, label:"The organisation gives regular feedback to volunteers" }
     ]},
-    { title:"To what extent are you satisfied with your volunteer role:", fields:[
+    { title:"to what extent are you satisfied with your volunteer role:", fields:[
       { id:"satProgramme", kind:"likert", scale:"satisfied", required:true, label:"The programmes/project I volunteer(ed) with" },
       { id:"satTime", kind:"likert", scale:"satisfied", required:true, label:"The amount of time I spend volunteering with the organisation" },
       { id:"satStaffHelp", kind:"likert", scale:"satisfied", required:true, label:"The availability of help from staff when needed" },
@@ -190,7 +190,7 @@ const CONFIG = {
       { id:"satTrainingQuality", kind:"likert", scale:"satisfied", required:true, label:"The quality of volunteer training I receive" },
       { id:"satTrainingFrequency", kind:"likert", scale:"satisfied", required:true, label:"The frequency of volunteer training conducted" }
     ]},
-    { title:"To what extent do you agree with the following statements:", fields:[
+    { title:"to what extent do you agree with the following statements:", fields:[
       { id:"meaningful", kind:"likert", scale:"agree", required:true, label:"The work I do with the organisation is meaningful" },
       { id:"moreTime", kind:"likert", scale:"agree", required:true, label:"I would like to spend more of my time with the organisation" },
       { id:"belonging", kind:"likert", scale:"agree", required:true, label:"I feel a sense of belonging in the organisation" },
