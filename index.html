@@ -25,7 +25,11 @@ body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.5 Inter,syste
 .bars i.on b{animation:fill var(--dur,6s) linear forwards}
 @keyframes fill{to{width:100%}}
 .top{position:absolute;top:26px;left:16px;right:12px;z-index:5;display:flex;justify-content:space-between;align-items:center;font:700 13px Archivo,sans-serif}
-.top button{background:none;border:0;color:inherit;font:inherit;padding:10px;cursor:pointer;min-height:44px}
+.top button{background:none;border:0;color:inherit;font:inherit;padding:10px;cursor:pointer;min-height:44px;min-width:44px;display:grid;place-items:center}
+.top button svg,.fwd svg{display:block}
+.fwd{position:absolute;right:22px;bottom:24px;width:56px;height:56px;border-radius:50%;border:2.5px solid currentColor;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;z-index:4;transition:transform .15s}
+.fwd:active{transform:scale(.92)}
+.fwd:focus-visible,.top button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .card{position:absolute;inset:0;overflow:clip;padding:96px 28px 28px;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .35s, transform .45s cubic-bezier(.2,.8,.2,1);transform:scale(1.04)}
 .card.on{opacity:1;pointer-events:auto;transform:none}
 .card.scrolly{overflow-y:auto;padding-top:0}
@@ -108,7 +112,7 @@ pre{position:relative;background:#fff2;padding:12px;border-radius:12px;font-size
 <body>
 <main class="phone">
   <div class="bars" id="bars"></div>
-  <div class="top"><span id="org"></span><button id="pause" aria-label="Pause">Pause</button></div>
+  <div class="top"><span id="org"></span><button id="pause" aria-label="Pause"></button></div>
   <div id="cards"></div>
 </main>
 <script>
@@ -118,7 +122,7 @@ pre{position:relative;background:#fff2;padding:12px;border-radius:12px;font-size
    except the last one in a list. See the guide for step-by-step help.
    ===================================================================== */
 const CONFIG = {
-  org: "care community services society",
+  org: "trilight community services",
   year: 2026,
   // Paste your Power Automate "When an HTTP request is received" URL between the quotes.
   // Leave it empty ("") for preview mode: answers are shown on screen, not sent.
@@ -178,7 +182,7 @@ const CONFIG = {
       { id:"orgListens", kind:"likert", scale:"agree", required:true, label:"The organisation listens to feedback from their volunteers" },
       { id:"orgGivesFeedback", kind:"likert", scale:"agree", required:true, label:"The organisation gives regular feedback to volunteers" }
     ]},
-    { title:"To what extent are you satisfied with your volunteer role?", fields:[
+    { title:"Evaluation on volunteer role satisfaction:", fields:[
       { id:"satProgramme", kind:"likert", scale:"satisfied", required:true, label:"The programmes/project I volunteer(ed) with" },
       { id:"satTime", kind:"likert", scale:"satisfied", required:true, label:"The amount of time I spend volunteering with the organisation" },
       { id:"satStaffHelp", kind:"likert", scale:"satisfied", required:true, label:"The availability of help from staff when needed" },
@@ -186,7 +190,7 @@ const CONFIG = {
       { id:"satTrainingQuality", kind:"likert", scale:"satisfied", required:true, label:"The quality of volunteer training I receive" },
       { id:"satTrainingFrequency", kind:"likert", scale:"satisfied", required:true, label:"The frequency of volunteer training conducted" }
     ]},
-    { title:"To what extent do you agree with the following statements:", fields:[
+    { title:"Looking ahead…", fields:[
       { id:"meaningful", kind:"likert", scale:"agree", required:true, label:"The work I do with the organisation is meaningful" },
       { id:"moreTime", kind:"likert", scale:"agree", required:true, label:"I would like to spend more of my time with the organisation" },
       { id:"belonging", kind:"likert", scale:"agree", required:true, label:"I feel a sense of belonging in the organisation" },
@@ -256,6 +260,10 @@ const CONFIG = {
 </script>
 <script>
 {
+const ICON={
+  pause:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg>',
+  play:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>',
+  next:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5 19.5 12 13 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 const PALETTE=[["var(--tomato)","var(--ink)"],["var(--cobalt)","var(--paper)"],["var(--lime)","var(--ink)"],["var(--ink)","var(--paper)"],["var(--sun)","var(--ink)"],["var(--blush)","var(--ink)"],["var(--teal)","var(--ink)"],["var(--paper)","var(--ink)"]];
 const SHAPES=["var(--sun)","var(--lime)","var(--tomato)","var(--blush)","var(--cobalt)","var(--paper)"];
 const SCALES={agree:["Strongly Disagree","Disagree","Neutral","Agree","Strongly Agree"],satisfied:["Very Dissatisfied","Dissatisfied","Neutral","Satisfied","Very Satisfied"]};
@@ -334,7 +342,7 @@ host.innerHTML=C.map((c,i)=>{const [bg,fg]=c.auto?PALETTE[i%PALETTE.length]:c.do
   const pos=[["55%","-8%",280],["62%","-10%",240],["70%","4%",170],["58%","-6%",200]][i%4];
   return `<section class="card${c.scrolly?" scrolly":""}${c.auto||c.done?"":" light"}${c.done?" donecard":""}${c.photo?" has-pic":""}" style="background:${bg};color:${fg}" aria-label="Card ${i+1} of ${C.length}">
   ${(c.auto&&!c.photo)||c.done?`<div class="shape" style="background:${s1};width:${pos[2]}px;height:${pos[2]}px;left:${pos[0]};top:${pos[1]}"></div>`:""}
-  ${c.auto?'<div class="tapzone"></div>':""}${c.html}
+  ${c.auto?'<div class="tapzone"></div>':""}${c.html}${c.auto?`<button type="button" class="fwd" data-fwd aria-label="Next">${ICON.next}</button>`:""}
   ${!c.auto&&!c.final&&!c.done?`<div class="nav"><button type="button" class="back" data-back>Back</button><button class="next" data-next ${cardOk(c)?"":"disabled"}>Continue</button></div>`:""}</section>`}).join("");
 bars.innerHTML=C.map(()=>"<i><b></b></i>").join("");
 const cards=[...host.children],segs=[...bars.children];
@@ -357,9 +365,11 @@ function go(i){if(i<0||i>=C.length)return;clearTimeout(timer);cur=i;
   schedule()}
 function schedule(){clearTimeout(timer);if(C[cur].auto&&!paused)timer=setTimeout(()=>step(1),C[cur].auto*1000)}
 const pauseBtn=document.getElementById("pause");
-pauseBtn.onclick=()=>{paused=!paused;pauseBtn.textContent=paused?"Play":"Pause";segs[cur].querySelector("b").style.animationPlayState=paused?"paused":"running";schedule()};
+pauseBtn.innerHTML=ICON.pause;
+pauseBtn.onclick=()=>{paused=!paused;pauseBtn.innerHTML=paused?ICON.play:ICON.pause;pauseBtn.setAttribute("aria-label",paused?"Play":"Pause");segs[cur].querySelector("b").style.animationPlayState=paused?"paused":"running";schedule()};
 
 host.addEventListener("click",e=>{
+  if(e.target.closest("[data-fwd]")){step(1);return}
   const z=e.target.closest(".tapzone");
   if(z){(e.clientX-z.getBoundingClientRect().left)<z.clientWidth*0.33?step(-1):step(1);return}
   const b=e.target.closest(".opt");
