@@ -106,6 +106,8 @@ label .req{font:600 12px Inter,sans-serif;opacity:.7}
 .stats div b{font:900 19px/1.15 Archivo,sans-serif}
 .status{position:relative;font-size:14px;margin-top:10px}
 pre{position:relative;background:#fff2;padding:12px;border-radius:12px;font-size:12px;max-height:170px;overflow:auto;white-space:pre-wrap}
+/* All lowercase everywhere except the boxes people type into. Change lowercase to none to turn it off. */
+*:not(input):not(textarea):not(select):not(option):not(pre){text-transform:lowercase!important}
 @media(prefers-reduced-motion:reduce){.card,.shape{transition:none!important}.bars i.on b{animation:none;width:100%}}
 </style>
 </head>
@@ -122,7 +124,7 @@ pre{position:relative;background:#fff2;padding:12px;border-radius:12px;font-size
    except the last one in a list. See the guide for step-by-step help.
    ===================================================================== */
 const CONFIG = {
-  org: "care community services society",
+  org: "trilight community services",
   year: 2026,
   // Paste your Power Automate "When an HTTP request is received" URL between the quotes.
   // Leave it empty ("") for preview mode: answers are shown on screen, not sent.
@@ -137,11 +139,11 @@ const CONFIG = {
      Photos (optional, any card): add  photo:"photos/yourfile.jpg", alt:"what the photo shows"
      after uploading the photo into a "photos" folder in the same GitHub repository.      */
   recap: [
-    { type:"title",  small:"", title:"2026, wrapped. look what we did together.", text:"a quick look at 2026, then a few minutes to update your details and tell us how it went.", photo:"photos/vad-group.jpg", alt:"volunteers celebrating at volunteer appreciation day" },
-    { type:"number", before:"more than", number:400, unit:"regular volunteers", after:"showed up for our community again and again.", photo:"photos/playtogether.jpg", alt:"volunteers at their PlayTogether booth" },
-    { type:"number", before:"together, we ran more than", number:1300, unit:"volunteering sessions", after:"that's more than 3 sessions every day of the year.", photo:"photos/care-session.jpg", alt:"volunteer doing a craft activity with a senior" },
-    { type:"number", before:"we welcomed", number:200, unit:"new volunteers", after:"onboarded this year. welcome to the family!", photo:"photos/golf-crew.jpg", alt:"senior beneficiaries at a golf driving range" },
-    { type:"title",  title:"we couldn't have done it without YOU!", text:"please take a few moments to help us plan for 2027.", photo:"photos/feasttogether.jpg", alt:"FeastTogether" }
+    { type:"title",  small:"", title:"2026, wrapped. Look what we did together.", text:"A quick look at 2026, then a few minutes to update your details and tell us how it went.", photo:"photos/vad-group.jpg", alt:"Volunteers celebrating at Volunteer Appreciation Day 2025" },
+    { type:"number", before:"More than", number:400, unit:"regular volunteers", after:"showed up for our community again and again.", photo:"photos/playtogether.jpg", alt:"Volunteers at their PlayTogether booth" },
+    { type:"number", before:"Together, we ran more than", number:1300, unit:"volunteering sessions", after:"That's more than 3 sessions every day of the year.", photo:"photos/care-session.jpg", alt:"A volunteer doing a craft activity with a senior" },
+    { type:"number", before:"We welcomed", number:200, unit:"new volunteers", after:"onboarded this year. Welcome to the family!", photo:"photos/golf-crew.jpg", alt:"Volunteers in orange shirts at a golf driving range" },
+    { type:"title",  title:"We couldn't have done it without YOU!", text:"Please take a few moments to help us plan for 2027.", photo:"photos/feasttogether.jpg", alt:"Volunteers and seniors at FeastTogether" }
   ],
 
   /* ---------- PART 2: FEEDBACK SURVEY (one question per card) ----------
@@ -162,27 +164,27 @@ const CONFIG = {
       { id:"age", kind:"choice", label:"Age", required:true, options:["<18","18-24","25-29","30-39","40-49","50-59","60 and above"] },
       { id:"employment", kind:"choice", label:"Employment Status", required:true, options:["Employed full time","Employed part time","Self employed","Full time student","Retired","Others"] }
     ]},
-    { title:"your volunteering", fields:[
+    { title:"Your volunteering", fields:[
       { id:"programme", kind:"multi", label:"Programme (pick all that apply)", required:true, options:["Ad-hoc","CareKids","CareElderly@Golden Ginger","CareElderly@Circuit","d'Klub@CarePoint","d'Klub@CCK","d'Klub@Cheng San","d'Klub@East Canberra","d'Klub@Nee Soon","d'Klub@Stirling View","SWISH","Youth Space"] },
       { id:"frequency", kind:"choice", label:"How often do you volunteer?", required:true, options:["Several times a week","Once a week","A few times a month","Once a month","Every few months","Once a year"] },
       { id:"travelTime", kind:"choice", label:"Travel time to programme", required:true, options:["<10 minutes","10 - <20 minutes","20 - <30 minutes","30 - 60 minutes",">60 minutes"] }
     ]},
-    { title:"why did you choose to volunteer?", text:"pick as many as you like.", fields:[
+    { title:"Why did you choose to volunteer?", text:"Pick as many as you like.", fields:[
       { id:"whyVolunteer", kind:"multi", label:"", required:true, options:["I want to give back to the community","I believe in the work of the organisation","The volunteer opportunity fits my schedule","I like being part of the team here","It is near to my home","My friends/family encouraged me","Others"] },
       { id:"whyOther", kind:"short", label:"Others (please share)" }
     ]},
-    { title:"how did you know about us?", text:"pick as many as you like.", fields:[
+    { title:"How did you know about us?", text:"Pick as many as you like.", fields:[
       { id:"heardFrom", kind:"multi", label:"", required:true, options:["Word of mouth","Volunteering with company/school/organisation","Social media","Google","Website","Giving.sg","TV/Newspaper/Radio/Roadshows","Trinity","Others"] },
       { id:"heardOther", kind:"short", label:"Others (please share)" }
     ]},
-    { title:"to what extent do you agree with the following statements:", fields:[
+    { title:"To what extent do you agree with the following statements:", fields:[
       { id:"orgAppreciates", kind:"likert", scale:"agree", required:true, label:"The organisation appreciates their volunteers" },
       { id:"orgCommsFrequent", kind:"likert", scale:"agree", required:true, label:"The organisation communicates frequently with their volunteers" },
       { id:"orgCommsQuality", kind:"likert", scale:"agree", required:true, label:"The quality of communication from the organisation is excellent" },
       { id:"orgListens", kind:"likert", scale:"agree", required:true, label:"The organisation listens to feedback from their volunteers" },
       { id:"orgGivesFeedback", kind:"likert", scale:"agree", required:true, label:"The organisation gives regular feedback to volunteers" }
     ]},
-    { title:"to what extent are you satisfied with your volunteer role:", fields:[
+    { title:"Evaluation on volunteer role satisfaction:", fields:[
       { id:"satProgramme", kind:"likert", scale:"satisfied", required:true, label:"The programmes/project I volunteer(ed) with" },
       { id:"satTime", kind:"likert", scale:"satisfied", required:true, label:"The amount of time I spend volunteering with the organisation" },
       { id:"satStaffHelp", kind:"likert", scale:"satisfied", required:true, label:"The availability of help from staff when needed" },
@@ -190,7 +192,7 @@ const CONFIG = {
       { id:"satTrainingQuality", kind:"likert", scale:"satisfied", required:true, label:"The quality of volunteer training I receive" },
       { id:"satTrainingFrequency", kind:"likert", scale:"satisfied", required:true, label:"The frequency of volunteer training conducted" }
     ]},
-    { title:"to what extent do you agree with the following statements:", fields:[
+    { title:"Looking ahead…", fields:[
       { id:"meaningful", kind:"likert", scale:"agree", required:true, label:"The work I do with the organisation is meaningful" },
       { id:"moreTime", kind:"likert", scale:"agree", required:true, label:"I would like to spend more of my time with the organisation" },
       { id:"belonging", kind:"likert", scale:"agree", required:true, label:"I feel a sense of belonging in the organisation" },
@@ -223,7 +225,8 @@ const CONFIG = {
     // Extra field kinds here: dob (dd/mm/yyyy), postal (6 digits), select (drop-down list).
     // showIf on a field shows it only when an earlier answer matches.
     { title:"Let's get your details up to date", fields:[
-      { id:"name",   kind:"short", label:"Full name (as in NRIC)", required:true },
+      { id:"firstName", kind:"short", label:"First name (as in NRIC)", required:true, placeholder:"e.g. Mei Ling" },
+      { id:"lastName",  kind:"short", label:"Last name / surname (as in NRIC)", required:true, placeholder:"e.g. Tan" },
       { id:"dob",    kind:"dob",   label:"Date of birth", required:true, placeholder:"dd/mm/yyyy" },
       { id:"email",  kind:"email", label:"Email", required:true },
       { id:"mobile", kind:"phone", label:"Mobile", required:true }
@@ -253,7 +256,7 @@ const CONFIG = {
   shoutout: null,   // set to { id:"shoutout", title:"…", placeholder:"…" } to bring back the shout-out card
   // Last card before sending. Wrap words in <b> </b> to make them bold.
   thanks: { title:"Thank YOU!", message:"Let's continue to <b>empower</b> the young, the seniors, and the disheartened to <b>flourish</b> in <b>strength and resilience!</b>" },
-  // Slide shown after they press Send. {name} becomes the name they entered.
+  // Slide shown after they press Send. {name} becomes the first name they entered.
   done: { title:"See you in 2027, {name}", photos:["photos/heart-kids.jpg","photos/jingle-bells.jpg"] }
 };
 /* =====================  END OF SETTINGS  ===================== */
@@ -310,7 +313,7 @@ function updateCard(c){
     if(k==="choice"||k==="multi") return `${f.label?`<label>${lab}</label>`:""}${optBtns(f.id,f.options||[],k==="choice"?"single":"multi","chips")}`.replace('class="chips"','class="chips" style="margin-top:0"');
     if(k==="long") return `<label for="${fid}">${lab}</label><textarea id="${fid}" data-f="${esc(f.id)}" style="min-height:90px" placeholder="${esc(f.placeholder||"")}"></textarea>`;
     if(k==="select") return `<label for="${fid}">${lab}</label><select id="${fid}" data-f="${esc(f.id)}" data-kind="select"><option value="">Select…</option>${(f.options||[]).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")}</select>`;
-    const t={email:"email",phone:"tel",date:"date"}[k]||"text", ac={email:"email",phone:f.id==="mobile"?"tel":"off"}[k]||(f.id==="name"?"name":"off");
+    const t={email:"email",phone:"tel",date:"date"}[k]||"text", ac={email:"email",phone:f.id==="mobile"?"tel":"off"}[k]||({name:"name",firstName:"given-name",lastName:"family-name"}[f.id]||"off");
     const extra=k==="dob"?' inputmode="numeric" maxlength="10"':k==="postal"?' inputmode="numeric" maxlength="6" autocomplete="postal-code"':"";
     return `<label for="${fid}">${lab}</label><input id="${fid}" type="${t}" data-f="${esc(f.id)}" data-kind="${k}" autocomplete="${ac}"${extra} placeholder="${esc(f.placeholder||"")}"><div class="err" data-err="${esc(f.id)}"></div>`;
   })());}).join("");
@@ -397,7 +400,7 @@ function payload(){const o={submittedAt:new Date().toISOString()};
   for(const id of ORDER){const v=skip.has(id)?"":A[id];o[id]=Array.isArray(v)?v.join("; "):(v??"")}
   if(typeof o.email==="string")o.email=o.email.toLowerCase();return o}
 function finish(note){SENT=true;
-  document.getElementById("seeyou").textContent=(CONFIG.done&&CONFIG.done.title||"See you, {name}").replace("{name}",A.name||"friend");
+  document.getElementById("seeyou").textContent=(CONFIG.done&&CONFIG.done.title||"See you, {name}").replace("{name}",A.firstName||A.name||"friend");
   document.getElementById("donenote").innerHTML=note||"";go(C.length-1)}
 document.getElementById("send").onclick=async e=>{
   const btn=e.currentTarget,st=document.getElementById("status"),data=payload();
