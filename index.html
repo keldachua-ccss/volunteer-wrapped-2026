@@ -13,7 +13,7 @@
    COLOUR and TYPE: tomato, cobalt, lime, blush, sun, ink; Archivo 900 + Inter
    LAYOUT: phone-shaped story on a dark stage, progress bars on top, one idea per card */
 :root{color-scheme:dark;--stage:#0d0d0f;--ink:#002169;--paper:#fff8ef;
-  --tomato:#ff4f3a;--cobalt:#1f3cff;--lime:#c8f169;--blush:#ffb3d1;--sun:#ffc93c;--teal:#00a88f}
+  --orange:#e85d04;--tomato:#ff4f3a;--cobalt:#1f3cff;--lime:#c8f169;--blush:#ffb3d1;--sun:#ffc93c;--teal:#00a88f}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:grid;place-items:center;overflow:hidden}
@@ -46,7 +46,19 @@ h2{font-size:clamp(28px,8vw,36px)}
 .big{font:900 clamp(84px,28vw,140px)/.9 Archivo,sans-serif;letter-spacing:-.05em;position:relative;margin:0 0 8px}
 .pic{position:relative;display:block;width:100%;aspect-ratio:16/9;height:auto;flex:none;object-fit:cover;border-radius:8px;box-shadow:0 16px 36px #0005;margin:0 0 22px;background:#0002}
 /* Recap cards with a photo: photo runs edge to edge, everything centred */
-.card.has-pic{justify-content:center;align-items:center;text-align:center;padding-bottom:96px}
+.card{text-align:center}
+.card:not(.scrolly){justify-content:center;align-items:center}
+.card:not(.has-pic):not(.scrolly){padding-bottom:96px}
+.hl{color:var(--orange)}
+.card h1 big *{text-transform:none!important}
+.card h1 big{display:block;font-size:clamp(52px,16vw,80px);line-height:.92;letter-spacing:-.04em;margin:6px 0 14px;text-transform:none!important;overflow-wrap:normal}
+.card p{margin-left:auto;margin-right:auto}
+.card.light .opts,.card.light .chips{justify-content:center}
+.card.light .opt{text-align:center}
+.card.light .check{justify-content:center}
+.wc{text-align:center!important}
+.card.has-pic{padding-bottom:96px}
+.card>.opts,.card>.chips,.card>.nav,.card>textarea,.card>.wc,.card>.scale,.card>.faces,.card>.status{align-self:stretch}
 .has-pic .pic{width:calc(100% + 56px);max-width:none;margin:0 -28px 26px;border-radius:0;box-shadow:none}
 .has-pic p{margin-left:auto;margin-right:auto}
 .has-pic .big{font-size:clamp(72px,22vw,112px)}
@@ -153,14 +165,17 @@ const CONFIG = {
        title  -> { type:"title",  small:"", title:"", text:"" }
        number -> { type:"number", before:"", number:12345, unit:"", after:"" }
        list   -> { type:"list",   title:"", items:[ ["big bit","small bit"], ... ] }
+     Wrap words in <big> </big> in a title to make them extra large on their own line,
+     and in <orange> </orange> to colour them orange.
+     background:"navy" or background:"light" (optional) picks a card's background colour.
      Photos (optional, any card): add  photo:"photos/yourfile.jpg", alt:"what the photo shows"
      after uploading the photo into a "photos" folder in the same GitHub repository.      */
   recap: [
-    { type:"title",  small:"", title:"2026, wrapped. Look what we did together.", text:"A quick look at 2026, then a few minutes to update your details and tell us how it went.", photo:"photos/vad-group.jpg", alt:"Volunteers celebrating at Volunteer Appreciation Day 2025" },
-    { type:"number", before:"More than", number:400, unit:"regular volunteers", after:"showed up for our community again and again.", photo:"photos/playtogether.jpg", alt:"Volunteers at their PlayTogether booth" },
-    { type:"number", before:"Together, we ran more than", number:1300, unit:"volunteering sessions", after:"That's more than 3 sessions every day of the year.", photo:"photos/care-session.jpg", alt:"A volunteer doing a craft activity with a senior" },
-    { type:"number", before:"We welcomed", number:200, unit:"new volunteers", after:"onboarded this year. Welcome to the family!", photo:"photos/golf-crew.jpg", alt:"Volunteers in orange shirts at a golf driving range" },
-    { type:"title",  title:"We couldn't have done it without YOU!", text:"Please take a few moments to help us plan for 2027.", photo:"photos/feasttogether.jpg", alt:"Volunteers and seniors at FeastTogether" }
+    { type:"title",  background:"navy", title:"<big>2026, <orange>wrapped.</orange></big>Look what we did together.", text:"A quick look at 2026, then a few minutes to update your details and tell us how it went." },
+    { type:"number", before:"More than", number:400, unit:"regular volunteers", after:"showed up for our community again and again.", photo:"photos/regular-volunteers.jpg", alt:"Collage of volunteers with children and seniors at CCSS programmes" },
+    { type:"number", before:"Together, we ran more than", number:1300, unit:"volunteering sessions", after:"That's more than 3 sessions every day of the year.", photo:"photos/sessions.jpg", alt:"Collage of volunteering sessions: laser tag, crafts with seniors, reading with children" },
+    { type:"number", before:"We welcomed", number:200, unit:"new volunteers", after:"onboarded this year. Welcome to the family!", photo:"photos/new-volunteers.jpg", alt:"Collage of new volunteers at health education, games and outdoor activities" },
+    { type:"title",  background:"light", title:"We couldn't have done it without <big><orange>YOU!</orange></big>", text:"Please take a few moments to help us plan for 2027." }
   ],
 
   /* ---------- PART 2: FEEDBACK SURVEY (one question per card) ----------
@@ -265,7 +280,10 @@ const CONFIG = {
     ]},
     { title:"Your plans for 2027", fields:[
       { id:"continue2027",   kind:"choice", label:"Will you be continuing as a volunteer in 2027?", required:true, options:["Yes","No"] },
-      { id:"newRole",        kind:"choice", label:"Would you like to take on a new role?", required:true, options:["Yes","No"] },
+      { id:"notContinuingReason", kind:"long", label:"Could you share why?", required:true, maxWords:100,
+        showIf:{ id:"continue2027", equals:"No" } },
+      { id:"newRole",        kind:"choice", label:"Would you like to take on a new role?", required:true, options:["Yes","No"],
+        showIf:{ id:"continue2027", equals:"Yes" } },
       { id:"newRoleDetails", kind:"long",   label:"What role(s) would you like to take on?", required:true,
         showIf:{ id:"newRole", equals:"Yes" } }
     ]}
@@ -275,7 +293,7 @@ const CONFIG = {
   shoutout: null,   // set to { id:"shoutout", title:"…", placeholder:"…" } to bring back the shout-out card
   // Last card before sending. Wrap words in <b> </b> to make them bold.
   // To add a photo: upload it to the photos folder, then put its name between the quotes of photo:"" below.
-  thanks: { photo:"photos/thank-you.jpg", alt:"A thank-you message on screen at FeastTogether", title:"Thank YOU!", message:"Let's continue to <b>empower</b> the young, the seniors, and the disheartened to <b>flourish</b> in <b>strength and resilience!</b>" },
+  thanks: { photo:"", alt:"", title:"<orange>Thank YOU!</orange>", message:"Let's continue to <b>empower</b> the young, the seniors, and the disheartened to <b>flourish</b> in <b>strength and resilience!</b>" },
   // Slide shown after they press Send. {name} becomes the first name they entered.
   done: { title:"See you in 2027, {name}", photos:["photos/heart-kids.jpg","photos/jingle-bells.jpg"] }
 };
@@ -288,6 +306,7 @@ const ICON={
   play:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>',
   prev:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12 11 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   next:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5 19.5 12 13 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const THEMES={navy:["#002169","#fff"],light:["#f4f6fc","#002169"]};
 const PALETTE=[["var(--tomato)","var(--ink)"],["var(--cobalt)","var(--paper)"],["var(--lime)","var(--ink)"],["var(--ink)","var(--paper)"],["var(--sun)","var(--ink)"],["var(--blush)","var(--ink)"],["var(--teal)","var(--ink)"],["var(--paper)","var(--ink)"]];
 const SHAPES=["var(--sun)","var(--lime)","var(--tomato)","var(--blush)","var(--cobalt)","var(--paper)"];
 const SCALES={agree:["Strongly Disagree","Disagree","Neutral","Agree","Strongly Agree"],satisfied:["Very Dissatisfied","Dissatisfied","Neutral","Satisfied","Very Satisfied"]};
@@ -296,7 +315,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const split=o=>{const [a,...b]=String(o).split(" | ");return [a.trim(),b.join(" | ").trim()]};
 const A={}, RULES=[], ORDER=[], FSHOW={};
 const dobOk=v=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);if(!m)return false;const d=new Date(+m[3],m[2]-1,+m[1]);return d.getDate()==+m[1]&&d.getMonth()==m[2]-1&&+m[3]>=1900&&d<=new Date()}, postalOk=v=>/^\d{6}$/.test(v);
-const rich=s=>esc(s).replace(/&lt;(\/?)b&gt;/g,"<$1b>");
+const rich=s=>esc(s).replace(/&lt;(\/?)(b|big)&gt;/g,"<$1$2>").replace(/&lt;orange&gt;/g,'<span class="hl">').replace(/&lt;\/orange&gt;/g,"</span>");
 const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), phoneOk=v=>v.replace(/\D/g,"").length>=8;
 const filled=(id)=>Array.isArray(A[id])?A[id].length>0:A[id]!==undefined&&A[id]!==null&&A[id]!=="";
 function reg(id,multi,kind,required){ if(!id) return; if(!ORDER.includes(id)) ORDER.push(id); A[id]=multi?[]:(kind==="text"?"":null); RULES.push({id,kind,required}) }
@@ -309,7 +328,7 @@ function recapCard(c){
 function recapBody(c){
   if(c.type==="number") return `<p style="margin:${c.photo?"0":"auto"} 0 -4px">${esc(c.before)}</p><div class="big" data-count="${Number(c.number)||0}">0</div><div class="unit">${esc(c.unit)}</div>${c.after?`<p class="sub" style="margin-top:12px">${esc(c.after)}</p>`:""}`;
   if(c.type==="list") return `<h2>${esc(c.title)}</h2><ul class="moments">${(c.items||[]).map(m=>`<li><b>${esc(m[0])}</b><span>${esc(m[1])}</span></li>`).join("")}</ul>`;
-  return `${c.small?`<p class="sub">${esc(c.small)}</p>`:""}<h1>${esc(c.title)}</h1>${c.text?`<p>${esc(c.text)}</p>`:""}`;
+  return `${c.small?`<p class="sub">${esc(c.small)}</p>`:""}<h1>${rich(c.title)}</h1>${c.text?`<p>${esc(c.text)}</p>`:""}`;
 }
 function surveyCard(q){
   reg(q.id,q.type==="multi",q.type==="text"?"text":q.type,q.required);
@@ -332,7 +351,7 @@ function updateCard(c){
     const lab=`${esc(f.label)}${f.required?' <span class="req">required</span>':""}`, fid="f-"+esc(f.id);
     if(k==="likert") return `<div class="stmt">${esc(f.label)}</div><div class="lik" data-single="${esc(f.id)}">${(SCALES[f.scale]||SCALES.agree).map(o=>`<button type="button" class="opt" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>`;
     if(k==="choice"||k==="multi") return `${f.label?`<label>${lab}</label>`:""}${optBtns(f.id,f.options||[],k==="choice"?"single":"multi","chips")}`.replace('class="chips"','class="chips" style="margin-top:0"');
-    if(k==="long") return `<label for="${fid}">${lab}</label><textarea id="${fid}" data-f="${esc(f.id)}" style="min-height:90px" placeholder="${esc(f.placeholder||"")}"></textarea>`;
+    if(k==="long") return `<label for="${fid}">${lab}</label><textarea id="${fid}" data-f="${esc(f.id)}"${f.maxWords?` data-maxw="${Number(f.maxWords)}"`:""} style="min-height:90px" placeholder="${esc(f.placeholder||"")}"></textarea>${f.maxWords?`<div class="wc" data-wc="${esc(f.id)}">0 / ${Number(f.maxWords)} words</div>`:""}`;
     if(k==="monthyear"){const now=new Date().getFullYear(),from=f.fromYear||1990;
       const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
       return `<label>${lab}</label><div class="my" data-myb="${esc(f.id)}"><select data-my="${esc(f.id)}" data-part="m" aria-label="Month"><option value="">Month</option>${months.map(m=>`<option>${m}</option>`).join("")}</select><select data-my="${esc(f.id)}" data-part="y" aria-label="Year"><option value="">Year</option>${Array.from({length:now-from+1},(_,i)=>`<option>${now-i}</option>`).join("")}</select></div><label class="check"><input type="checkbox" data-my="${esc(f.id)}" data-part="ns"><span>I'm not sure</span></label>`}
@@ -345,12 +364,12 @@ function updateCard(c){
 }
 
 const C=[];
-CONFIG.recap.forEach(c=>C.push({auto:c.type==="list"?8:c.type==="number"?6:5,html:recapCard(c),photo:!!c.photo}));
+CONFIG.recap.forEach(c=>C.push({auto:c.type==="list"?8:c.type==="number"?6:5,html:recapCard(c),photo:!!c.photo,theme:c.background}));
 CONFIG.survey.forEach(q=>{const r=q.fields?updateCard(q):surveyCard(q);C.push({html:r.html,ids:r.ids,scrolly:!!q.fields,showIf:q.showIf})});
 CONFIG.update.forEach(u=>{const r=updateCard(u);C.push({html:r.html,ids:r.ids,scrolly:true,showIf:u.showIf})});
 if(CONFIG.shoutout){const r=surveyCard({...CONFIG.shoutout,type:"text"});C.push({html:r.html,ids:r.ids})}
 const TH=CONFIG.thanks||{title:"Thank you!",message:""};
-C.push({final:true,scrolly:true,html:`<h1 class="th-title">${esc(TH.title)}</h1>${TH.photo?`<img class="pic thanks-pic" src="${esc(TH.photo)}" alt="${esc(TH.alt||"")}" onerror="this.remove()">`:""}<p class="thanks">${rich(TH.message)}</p>
+C.push({final:true,scrolly:true,html:`<h1 class="th-title">${rich(TH.title)}</h1>${TH.photo?`<img class="pic thanks-pic" src="${esc(TH.photo)}" alt="${esc(TH.alt||"")}" onerror="this.remove()">`:""}<p class="thanks">${rich(TH.message)}</p>
   <p class="privacy">${esc(CONFIG.privacy)}</p>
   <div class="nav"><button type="button" class="back" data-back aria-label="Back">${ICON.prev}</button><button class="next" id="send">Send my update</button></div><div class="status" id="status" role="status"></div>`});
 const DP=(CONFIG.done&&CONFIG.done.photos)||[];
@@ -358,14 +377,14 @@ C.push({done:true,html:`${DP.length?`<div class="covers">${DP.map(s=>`<img class
 let SENT=false;
 
 const ruleOf=id=>RULES.find(r=>r.id===id);
-const fieldShown=id=>{const s=FSHOW[id];if(!s)return true;const v=A[s.id];return Array.isArray(v)?v.includes(s.equals):v===s.equals};
+const fieldShown=id=>{const s=FSHOW[id];if(!s)return true;if(!fieldShown(s.id))return false;const v=A[s.id];return Array.isArray(v)?v.includes(s.equals):v===s.equals};
 const fieldOk=id=>{if(!fieldShown(id))return true;const r=ruleOf(id),v=A[id];if(!filled(id))return !r.required;const el=document.querySelector(`[data-f="${CSS.escape(id)}"]`),k=el&&el.dataset.kind;return k==="email"?emailOk(v):k==="phone"?phoneOk(v):k==="dob"?dobOk(v):k==="postal"?postalOk(v):true};
 function updateFields(){for(const id in FSHOW){const el=document.querySelector(`[data-fld="${CSS.escape(id)}"]`);if(el)el.hidden=!fieldShown(id)}}
 const cardOk=c=>!c.ids||c.ids.every(fieldOk);
 
 const host=document.getElementById("cards"),bars=document.getElementById("bars");
 document.getElementById("org").textContent=CONFIG.org;
-host.innerHTML=C.map((c,i)=>{const [bg,fg]=c.auto?PALETTE[i%PALETTE.length]:c.done?["#002169","#fff"]:["#f4f6fc","#002169"];let s1=SHAPES[i%SHAPES.length];if(s1===bg)s1=SHAPES[(i+1)%SHAPES.length];
+host.innerHTML=C.map((c,i)=>{const [bg,fg]=c.auto?(THEMES[c.theme]||PALETTE[i%PALETTE.length]):c.done?["#002169","#fff"]:["#f4f6fc","#002169"];let s1=SHAPES[i%SHAPES.length];if(s1===bg)s1=SHAPES[(i+1)%SHAPES.length];
   const pos=[["55%","-8%",280],["62%","-10%",240],["70%","4%",170],["58%","-6%",200]][i%4];
   return `<section class="card${c.final?" thankscard":""}${c.scrolly?" scrolly":""}${c.auto||c.done?"":" light"}${c.done?" donecard":""}${c.photo?" has-pic":""}" style="background:${bg};color:${fg}" aria-label="Card ${i+1} of ${C.length}">
   ${(c.auto&&!c.photo)||c.done?`<div class="shape" style="background:${s1};width:${pos[2]}px;height:${pos[2]}px;left:${pos[0]};top:${pos[1]}"></div>`:""}
