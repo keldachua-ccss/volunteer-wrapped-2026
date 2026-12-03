@@ -28,7 +28,10 @@ body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.5 Inter,syste
 .top button{background:none;border:0;color:inherit;font:inherit;padding:10px;cursor:pointer;min-height:44px;min-width:44px;display:grid;place-items:center}
 .top button svg,.fwd svg{display:block}
 .fwd{position:absolute;right:22px;bottom:24px;width:56px;height:56px;border-radius:50%;border:2.5px solid currentColor;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;z-index:4;transition:transform .15s}
-.fwd:active{transform:scale(.92)}
+.fwd:active,.bwd:active{transform:scale(.92)}
+.bwd{position:absolute;left:22px;bottom:24px;width:56px;height:56px;border-radius:50%;border:2.5px solid currentColor;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;z-index:4;transition:transform .15s}
+.bwd svg{display:block}
+.bwd:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .fwd:focus-visible,.top button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .card{position:absolute;inset:0;overflow:clip;padding:96px 28px 28px;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .35s, transform .45s cubic-bezier(.2,.8,.2,1);transform:scale(1.04)}
 .card.on{opacity:1;pointer-events:auto;transform:none}
@@ -41,31 +44,45 @@ h1,h2{font-family:Archivo,sans-serif;font-weight:900;line-height:1.02;margin:0 0
 h1{font-size:clamp(38px,11vw,52px)}
 h2{font-size:clamp(28px,8vw,36px)}
 .big{font:900 clamp(84px,28vw,140px)/.9 Archivo,sans-serif;letter-spacing:-.05em;position:relative;margin:0 0 8px}
-.pic{position:relative;display:block;width:min(100%,max(170px,calc(min(100dvh,880px) - 400px)));aspect-ratio:1/1;height:auto;flex:none;object-fit:cover;border-radius:6px;box-shadow:0 18px 40px #0006;margin:0 0 22px;background:#0002}
-.card.has-pic{justify-content:center}
-.has-pic .big{font-size:clamp(64px,19vw,104px)}
-.has-pic h1{font-size:clamp(30px,8.6vw,42px)}
-.covers{display:flex;justify-content:center;align-items:flex-start;margin:6px 0 30px;position:relative}
-.covers .pic{width:min(54%,max(140px,calc((min(100dvh,880px) - 420px)*.62)));margin:0;transform:rotate(-5deg)}
-.covers .pic+.pic{margin-left:-9%;transform:rotate(5deg) translateY(22px)}
+.pic{position:relative;display:block;width:100%;aspect-ratio:16/9;height:auto;flex:none;object-fit:cover;border-radius:8px;box-shadow:0 16px 36px #0005;margin:0 0 22px;background:#0002}
+/* Recap cards with a photo: photo runs edge to edge, everything centred */
+.card.has-pic{justify-content:center;align-items:center;text-align:center;padding-bottom:96px}
+.has-pic .pic{width:calc(100% + 56px);max-width:none;margin:0 -28px 26px;border-radius:0;box-shadow:none}
+.has-pic p{margin-left:auto;margin-right:auto}
+.has-pic .big{font-size:clamp(72px,22vw,112px)}
+.has-pic h1{font-size:clamp(32px,9vw,44px)}
+.covers{display:flex;flex-direction:column;align-items:center;margin:0 0 34px;position:relative;width:100%}
+.covers .pic{width:84%;margin:0;transform:rotate(-4deg)}
+.covers .pic+.pic{margin:-10% 0 0 16%;transform:rotate(4deg)}
+.thanks-pic{margin:6px 0 22px}
+.thankscard{text-align:center}
+.thankscard .th-title{margin-top:auto}
+.thankscard .thanks{margin:0 auto}
+.thankscard .privacy{margin-left:auto;margin-right:auto}
 .donecard .shape{display:none}
 .lik{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;position:relative;margin-bottom:6px}
 .lik .opt{border-radius:10px;padding:6px 2px;min-height:50px;font:700 11px/1.15 Archivo,sans-serif;text-align:center}
 .stmt{font:600 15px/1.35 Inter,sans-serif;margin:16px 0 7px}
-.card.light{--ink:#002169;--paper:#fff}
+.card.light{--ink:#002169;--paper:#fff;color-scheme:light}
+/* Survey cards: answer buttons and text boxes sit right under the question */
+.card.light .opts,.card.light .chips,.card.light .scale,.card.light .faces{margin-top:6px}
 .card.light textarea,.card.light input,.card.light select{background:#fff;color:#002169}
 select{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:14px;border:2.5px solid currentColor;position:relative;min-height:50px}
 select:focus{outline:3px solid var(--ink);outline-offset:3px}
 .fld[hidden]{display:none}
+.my{display:grid;grid-template-columns:1.2fr 1fr;gap:8px}
+.my select:disabled{opacity:.4}
+.wc{font-size:13px;opacity:.7;text-align:right;margin-top:6px;position:relative}
+.wc.full{opacity:1;font-weight:700}
 .thanks{font:500 clamp(22px,6.4vw,28px)/1.3 Archivo,sans-serif;max-width:none;margin:8px 0 0}
 .thanks b{font-weight:900}
-.privacy{font-size:14px;opacity:.85;margin-top:auto;padding-top:20px}
+.privacy{font-size:14px;opacity:.85;margin-top:auto;padding-top:20px;font-style:italic}
 .donecard h1{font-size:clamp(36px,11vw,52px);margin-top:0}
-.donecard{justify-content:center}
+.donecard{justify-content:center;align-items:center;text-align:center}
 .card.light .summary{border:2.5px solid #002169;box-shadow:8px 8px 0 #002169}
 .nav{display:flex;gap:10px;margin-top:18px;position:relative;flex:none}
 .nav .next{margin-top:0;flex:1}
-.back{min-height:56px;padding:0 22px;border-radius:999px;border:2.5px solid currentColor;background:transparent;color:inherit;font:900 18px Archivo,sans-serif;cursor:pointer}
+.back{min-height:56px;width:56px;flex:none;padding:0;display:grid;place-items:center;border-radius:50%;border:2.5px solid currentColor;background:transparent;color:inherit;font:900 18px Archivo,sans-serif;cursor:pointer}
 .back:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .unit{font:700 22px Archivo,sans-serif;position:relative}
 p{margin:0 0 12px;font-size:17px;position:relative;max-width:34ch}
@@ -124,7 +141,7 @@ pre{position:relative;background:#fff2;padding:12px;border-radius:12px;font-size
    except the last one in a list. See the guide for step-by-step help.
    ===================================================================== */
 const CONFIG = {
-  org: "care community services society",
+  org: "trilight community services",
   year: 2026,
   // Paste your Power Automate "When an HTTP request is received" URL between the quotes.
   // Leave it empty ("") for preview mode: answers are shown on screen, not sent.
@@ -162,7 +179,8 @@ const CONFIG = {
     { title:"First, a little about you", fields:[
       { id:"gender", kind:"choice", label:"Gender", required:true, options:["Male","Female"] },
       { id:"age", kind:"choice", label:"Age", required:true, options:["<18","18-24","25-29","30-39","40-49","50-59","60 and above"] },
-      { id:"employment", kind:"choice", label:"Employment Status", required:true, options:["Employed full time","Employed part time","Self employed","Full time student","Retired","Others"] }
+      { id:"employment", kind:"choice", label:"Employment Status", required:true, options:["Employed full time","Employed part time","Self employed","Full time student","Retired","Others"] },
+      { id:"employmentOther", kind:"short", label:"Please specify", required:true, showIf:{ id:"employment", equals:"Others" } }
     ]},
     { title:"Your volunteering", fields:[
       { id:"programme", kind:"multi", label:"Programme (pick all that apply)", required:true, options:["Ad-hoc","CareKids","CareElderly@Golden Ginger","CareElderly@Circuit","d'Klub@CarePoint","d'Klub@CCK","d'Klub@Cheng San","d'Klub@East Canberra","d'Klub@Nee Soon","d'Klub@Stirling View","SWISH","Youth Space"] },
@@ -174,7 +192,7 @@ const CONFIG = {
       { id:"whyOther", kind:"short", label:"Others (please share)" }
     ]},
     { title:"How did you know about us?", text:"Pick as many as you like.", fields:[
-      { id:"heardFrom", kind:"multi", label:"", required:true, options:["Word of mouth","Volunteering with company/school/organisation","Social media","Google","Website","Giving.sg","TV/Newspaper/Radio/Roadshows","Trinity","Others"] },
+      { id:"heardFrom", kind:"multi", label:"", required:true, options:["Trinity Christian Centre","Word of mouth","Volunteering with company/school/organisation","Social media","Google","Website","Giving.sg","TV/Newspaper/Radio/Roadshows","Others"] },
       { id:"heardOther", kind:"short", label:"Others (please share)" }
     ]},
     { title:"To what extent do you agree with the following statements:", fields:[
@@ -184,7 +202,7 @@ const CONFIG = {
       { id:"orgListens", kind:"likert", scale:"agree", required:true, label:"The organisation listens to feedback from their volunteers" },
       { id:"orgGivesFeedback", kind:"likert", scale:"agree", required:true, label:"The organisation gives regular feedback to volunteers" }
     ]},
-    { title:"to what extent are you satisfied with your volunteer role:", fields:[
+    { title:"To what extent are you satisfied with your volunteer role:", fields:[
       { id:"satProgramme", kind:"likert", scale:"satisfied", required:true, label:"The programmes/project I volunteer(ed) with" },
       { id:"satTime", kind:"likert", scale:"satisfied", required:true, label:"The amount of time I spend volunteering with the organisation" },
       { id:"satStaffHelp", kind:"likert", scale:"satisfied", required:true, label:"The availability of help from staff when needed" },
@@ -205,8 +223,8 @@ const CONFIG = {
       { id:"trainingBeneficial", kind:"likert", scale:"agree", required:true, label:"The training conducted was beneficial for me" },
       { id:"trainingExpectations", kind:"likert", scale:"agree", required:true, label:"The training met my expectations" }
     ]},
-    { id:"trainingWishes", type:"text", title:"What are some training and development programmes that you would like to attend?", placeholder:"e.g. sign language, caregiving, engaging children" },
-    { id:"otherFeedback", type:"text", title:"Any other feedback?", text:"We hear and value your feedback." }
+    { id:"trainingWishes", type:"text", maxWords:100, title:"What are some training and development programmes that you would like to attend?", placeholder:"e.g. sign language, caregiving, engaging children" },
+    { id:"otherFeedback", type:"text", maxWords:150, title:"Any other feedback?", text:"We hear and value your feedback." }
   ],
 
   /* ---------- PART 3: CONTACT UPDATE (a few fields per card) ----------
@@ -225,11 +243,12 @@ const CONFIG = {
     // Extra field kinds here: dob (dd/mm/yyyy), postal (6 digits), select (drop-down list).
     // showIf on a field shows it only when an earlier answer matches.
     { title:"Let's get your details up to date", fields:[
-      { id:"firstName", kind:"short", label:"First name", required:true, placeholder:"e.g. Mei Ling" },
-      { id:"lastName",  kind:"short", label:"Last name / surname", required:true, placeholder:"e.g. Tan" },
+      { id:"firstName", kind:"short", label:"First name (as in NRIC)", required:true, placeholder:"e.g. Mei Ling" },
+      { id:"lastName",  kind:"short", label:"Last name / surname (as in NRIC)", required:true, placeholder:"e.g. Tan" },
       { id:"dob",    kind:"dob",   label:"Date of birth", required:true, placeholder:"dd/mm/yyyy" },
       { id:"email",  kind:"email", label:"Email", required:true },
-      { id:"mobile", kind:"phone", label:"Mobile", required:true }
+      { id:"mobile", kind:"phone", label:"Mobile", required:true },
+      { id:"startedVolunteering", kind:"monthyear", label:"When did you start volunteering with us?", required:true }
     ]},
     { title:"Your address", fields:[
       { id:"addressLine1", kind:"short",  label:"Address line 1", required:true, placeholder:"Block / house number and street" },
@@ -255,7 +274,8 @@ const CONFIG = {
   /* ---------- PART 4: LAST CARDS ---------- */
   shoutout: null,   // set to { id:"shoutout", title:"…", placeholder:"…" } to bring back the shout-out card
   // Last card before sending. Wrap words in <b> </b> to make them bold.
-  thanks: { title:"Thank YOU!", message:"Let's continue to <b>empower</b> the young, the seniors, and the disheartened to <b>flourish</b> in <b>strength and resilience!</b>" },
+  // To add a photo: upload it to the photos folder, then put its name between the quotes of photo:"" below.
+  thanks: { photo:"photos/thank-you.jpg", alt:"A thank-you message on screen at FeastTogether", title:"Thank YOU!", message:"Let's continue to <b>empower</b> the young, the seniors, and the disheartened to <b>flourish</b> in <b>strength and resilience!</b>" },
   // Slide shown after they press Send. {name} becomes the first name they entered.
   done: { title:"See you in 2027, {name}", photos:["photos/heart-kids.jpg","photos/jingle-bells.jpg"] }
 };
@@ -266,6 +286,7 @@ const CONFIG = {
 const ICON={
   pause:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg>',
   play:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>',
+  prev:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12 11 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   next:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5 19.5 12 13 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 const PALETTE=[["var(--tomato)","var(--ink)"],["var(--cobalt)","var(--paper)"],["var(--lime)","var(--ink)"],["var(--ink)","var(--paper)"],["var(--sun)","var(--ink)"],["var(--blush)","var(--ink)"],["var(--teal)","var(--ink)"],["var(--paper)","var(--ink)"]];
 const SHAPES=["var(--sun)","var(--lime)","var(--tomato)","var(--blush)","var(--cobalt)","var(--paper)"];
@@ -297,7 +318,7 @@ function surveyCard(q){
   else if(q.type==="scale") body=`<div class="scale" data-single="${esc(q.id)}">${Array.from({length:11},(_,i)=>`<button type="button" class="opt" data-v="${i}" aria-pressed="false">${i}</button>`).join("")}</div><div class="ends"><span>${esc(q.low||"0")}</span><span>${esc(q.high||"10")}</span></div>`;
   else if(q.type==="choice") body=optBtns(q.id,q.options||[],"single");
   else if(q.type==="multi") body=optBtns(q.id,q.options||[],"multi","chips");
-  else body=`<textarea data-f="${esc(q.id)}" placeholder="${esc(q.placeholder||"")}" style="margin-top:auto" aria-label="${esc(q.title)}"></textarea>`;
+  else body=`<textarea data-f="${esc(q.id)}"${q.maxWords?` data-maxw="${Number(q.maxWords)}"`:""} placeholder="${esc(q.placeholder||"")}" style="margin-top:6px" aria-label="${esc(q.title)}"></textarea>${q.maxWords?`<div class="wc" data-wc="${esc(q.id)}">0 / ${Number(q.maxWords)} words</div>`:""}`;
   return {html:`<h2>${esc(q.title)}</h2>${q.text?`<p>${esc(q.text)}</p>`:""}${body}`,ids:[q.id]};
 }
 function updateCard(c){
@@ -312,6 +333,9 @@ function updateCard(c){
     if(k==="likert") return `<div class="stmt">${esc(f.label)}</div><div class="lik" data-single="${esc(f.id)}">${(SCALES[f.scale]||SCALES.agree).map(o=>`<button type="button" class="opt" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>`;
     if(k==="choice"||k==="multi") return `${f.label?`<label>${lab}</label>`:""}${optBtns(f.id,f.options||[],k==="choice"?"single":"multi","chips")}`.replace('class="chips"','class="chips" style="margin-top:0"');
     if(k==="long") return `<label for="${fid}">${lab}</label><textarea id="${fid}" data-f="${esc(f.id)}" style="min-height:90px" placeholder="${esc(f.placeholder||"")}"></textarea>`;
+    if(k==="monthyear"){const now=new Date().getFullYear(),from=f.fromYear||1990;
+      const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      return `<label>${lab}</label><div class="my" data-myb="${esc(f.id)}"><select data-my="${esc(f.id)}" data-part="m" aria-label="Month"><option value="">Month</option>${months.map(m=>`<option>${m}</option>`).join("")}</select><select data-my="${esc(f.id)}" data-part="y" aria-label="Year"><option value="">Year</option>${Array.from({length:now-from+1},(_,i)=>`<option>${now-i}</option>`).join("")}</select></div><label class="check"><input type="checkbox" data-my="${esc(f.id)}" data-part="ns"><span>I'm not sure</span></label>`}
     if(k==="select") return `<label for="${fid}">${lab}</label><select id="${fid}" data-f="${esc(f.id)}" data-kind="select"><option value="">Select…</option>${(f.options||[]).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")}</select>`;
     const t={email:"email",phone:"tel",date:"date"}[k]||"text", ac={email:"email",phone:f.id==="mobile"?"tel":"off"}[k]||({name:"name",firstName:"given-name",lastName:"family-name"}[f.id]||"off");
     const extra=k==="dob"?' inputmode="numeric" maxlength="10"':k==="postal"?' inputmode="numeric" maxlength="6" autocomplete="postal-code"':"";
@@ -326,9 +350,9 @@ CONFIG.survey.forEach(q=>{const r=q.fields?updateCard(q):surveyCard(q);C.push({h
 CONFIG.update.forEach(u=>{const r=updateCard(u);C.push({html:r.html,ids:r.ids,scrolly:true,showIf:u.showIf})});
 if(CONFIG.shoutout){const r=surveyCard({...CONFIG.shoutout,type:"text"});C.push({html:r.html,ids:r.ids})}
 const TH=CONFIG.thanks||{title:"Thank you!",message:""};
-C.push({final:true,scrolly:true,html:`<h1>${esc(TH.title)}</h1><p class="thanks">${rich(TH.message)}</p>
+C.push({final:true,scrolly:true,html:`<h1 class="th-title">${esc(TH.title)}</h1>${TH.photo?`<img class="pic thanks-pic" src="${esc(TH.photo)}" alt="${esc(TH.alt||"")}" onerror="this.remove()">`:""}<p class="thanks">${rich(TH.message)}</p>
   <p class="privacy">${esc(CONFIG.privacy)}</p>
-  <div class="nav"><button type="button" class="back" data-back>Back</button><button class="next" id="send">Send my update</button></div><div class="status" id="status" role="status"></div>`});
+  <div class="nav"><button type="button" class="back" data-back aria-label="Back">${ICON.prev}</button><button class="next" id="send">Send my update</button></div><div class="status" id="status" role="status"></div>`});
 const DP=(CONFIG.done&&CONFIG.done.photos)||[];
 C.push({done:true,html:`${DP.length?`<div class="covers">${DP.map(s=>`<img class="pic" src="${esc(s)}" alt="" onerror="this.remove()">`).join("")}</div>`:""}<h1 id="seeyou"></h1><div class="status" id="donenote" style="position:relative"></div>`});
 let SENT=false;
@@ -343,10 +367,10 @@ const host=document.getElementById("cards"),bars=document.getElementById("bars")
 document.getElementById("org").textContent=CONFIG.org;
 host.innerHTML=C.map((c,i)=>{const [bg,fg]=c.auto?PALETTE[i%PALETTE.length]:c.done?["#002169","#fff"]:["#f4f6fc","#002169"];let s1=SHAPES[i%SHAPES.length];if(s1===bg)s1=SHAPES[(i+1)%SHAPES.length];
   const pos=[["55%","-8%",280],["62%","-10%",240],["70%","4%",170],["58%","-6%",200]][i%4];
-  return `<section class="card${c.scrolly?" scrolly":""}${c.auto||c.done?"":" light"}${c.done?" donecard":""}${c.photo?" has-pic":""}" style="background:${bg};color:${fg}" aria-label="Card ${i+1} of ${C.length}">
+  return `<section class="card${c.final?" thankscard":""}${c.scrolly?" scrolly":""}${c.auto||c.done?"":" light"}${c.done?" donecard":""}${c.photo?" has-pic":""}" style="background:${bg};color:${fg}" aria-label="Card ${i+1} of ${C.length}">
   ${(c.auto&&!c.photo)||c.done?`<div class="shape" style="background:${s1};width:${pos[2]}px;height:${pos[2]}px;left:${pos[0]};top:${pos[1]}"></div>`:""}
-  ${c.auto?'<div class="tapzone"></div>':""}${c.html}${c.auto?`<button type="button" class="fwd" data-fwd aria-label="Next">${ICON.next}</button>`:""}
-  ${!c.auto&&!c.final&&!c.done?`<div class="nav"><button type="button" class="back" data-back>Back</button><button class="next" data-next ${cardOk(c)?"":"disabled"}>Continue</button></div>`:""}</section>`}).join("");
+  ${c.auto?'<div class="tapzone"></div>':""}${c.html}${c.auto&&i>0?`<button type="button" class="bwd" data-bwd aria-label="Previous">${ICON.prev}</button>`:""}${c.auto?`<button type="button" class="fwd" data-fwd aria-label="Next">${ICON.next}</button>`:""}
+  ${!c.auto&&!c.final&&!c.done?`<div class="nav"><button type="button" class="back" data-back aria-label="Back">${ICON.prev}</button><button class="next" data-next ${cardOk(c)?"":"disabled"}>Continue</button></div>`:""}</section>`}).join("");
 bars.innerHTML=C.map(()=>"<i><b></b></i>").join("");
 const cards=[...host.children],segs=[...bars.children];
 let cur=-1,timer=null,paused=false;
@@ -373,6 +397,7 @@ pauseBtn.onclick=()=>{paused=!paused;pauseBtn.innerHTML=paused?ICON.play:ICON.pa
 
 host.addEventListener("click",e=>{
   if(e.target.closest("[data-fwd]")){step(1);return}
+  if(e.target.closest("[data-bwd]")){step(-1);return}
   const z=e.target.closest(".tapzone");
   if(z){(e.clientX-z.getBoundingClientRect().left)<z.clientWidth*0.33?step(-1):step(1);return}
   const b=e.target.closest(".opt");
@@ -383,11 +408,17 @@ host.addEventListener("click",e=>{
   if(e.target.closest("[data-next]"))step(1);
   if(e.target.closest("[data-back]"))step(-1);
 });
-function onInput(e){const el=e.target,f=el.dataset.f;if(!f)return;
+function wordLimit(el){const max=+el.dataset.maxw;if(!max)return;const words=el.value.match(/\S+/g)||[];
+  if(words.length>max){const re=new RegExp("^\\s*(?:\\S+\\s+){"+(max-1)+"}\\S+");const m=el.value.match(re);if(m)el.value=m[0]}
+  const n=Math.min(words.length,max),wc=document.querySelector(`[data-wc="${CSS.escape(el.dataset.f)}"]`);if(wc){wc.textContent=`${n} / ${max} words`;wc.classList.toggle("full",n>=max)}}
+function onMY(el){const id=el.dataset.my,box=document.querySelector(`[data-myb="${CSS.escape(id)}"]`);
+  const m=box.querySelector("[data-part=m]"),y=box.querySelector("[data-part=y]"),ns=document.querySelector(`[data-my="${CSS.escape(id)}"][data-part=ns]`);
+  m.disabled=y.disabled=ns.checked;A[id]=ns.checked?"I'm not sure":(m.value&&y.value?`${m.value} ${y.value}`:"");refresh()}
+function onInput(e){const el=e.target;if(el.dataset.my){onMY(el);return}const f=el.dataset.f;if(!f)return;wordLimit(el);
   if(el.dataset.kind==="dob"&&!(e.inputType||"").startsWith("delete")){const d=el.value.replace(/\D/g,"").slice(0,8);el.value=d.length>4?`${d.slice(0,2)}/${d.slice(2,4)}/${d.slice(4)}`:d.length>2?`${d.slice(0,2)}/${d.slice(2)}`:d}
   if(el.dataset.kind==="postal")el.value=el.value.replace(/\D/g,"").slice(0,6);
   A[f]=el.value.trim();if(el.getAttribute("aria-invalid")==="true")showErr(el);updateFields();refresh()}
-host.addEventListener("input",onInput);host.addEventListener("change",e=>{if(e.target.tagName==="SELECT")onInput(e)});
+host.addEventListener("input",onInput);host.addEventListener("change",e=>{if(e.target.tagName==="SELECT"||e.target.dataset.my)onInput(e)});
 host.addEventListener("focusout",e=>{if(e.target.dataset.f)showErr(e.target)});
 document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||C[cur].done)return;
   if(e.key==="ArrowRight"&&C[cur].auto)step(1);if(e.key==="ArrowLeft")step(-1)});
