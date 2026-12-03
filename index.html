@@ -53,10 +53,9 @@ h2{font-size:clamp(28px,8vw,36px)}
 .card h1 big *{text-transform:none!important}
 .card h1 big{display:block;font-size:clamp(52px,16vw,80px);line-height:.92;letter-spacing:-.04em;margin:6px 0 14px;text-transform:none!important;overflow-wrap:normal}
 .card p{margin-left:auto;margin-right:auto}
-.card.light .opts,.card.light .chips{justify-content:center}
-.card.light .opt{text-align:center}
-.card.light .check{justify-content:center}
-.wc{text-align:center!important}
+/* Survey and particulars cards: questions stay left-aligned, starting at the top */
+.card.light:not(.thankscard){text-align:left;justify-content:flex-start;align-items:stretch}
+.card.light:not(.thankscard) p{margin-left:0;margin-right:0}
 .card.has-pic{padding-bottom:96px}
 .card>.opts,.card>.chips,.card>.nav,.card>textarea,.card>.wc,.card>.scale,.card>.faces,.card>.status{align-self:stretch}
 .has-pic .pic{width:calc(100% + 56px);max-width:none;margin:0 -28px 26px;border-radius:0;box-shadow:none}
@@ -153,7 +152,7 @@ pre{position:relative;background:#fff2;padding:12px;border-radius:12px;font-size
    except the last one in a list. See the guide for step-by-step help.
    ===================================================================== */
 const CONFIG = {
-  org: "care community services society",
+  org: "trilight community services",
   year: 2026,
   // Paste your Power Automate "When an HTTP request is received" URL between the quotes.
   // Leave it empty ("") for preview mode: answers are shown on screen, not sent.
